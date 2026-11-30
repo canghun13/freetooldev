@@ -1,6 +1,8 @@
 # FreeToolDev — 프로젝트 인수인계 문서
 
-마지막 업데이트: 2026-11-23 (**주간 데이터 세션 — 보강 1건(RSS 제목·H1 "Free RSS Feed Generator & Maker — No Signup" + 남의 사이트 피드 찾는 FAQ), 신규 0.** Google 6주째 사실상 0(11/16주 노출 4). **크롤링됨-미색인 3→5: `tools/barcode-batch.html`(Bing 최대 페이지)과 `blog/rss-for-automation.html`도 Google 색인에서 빠짐**, 발견됨-미색인 21 그대로(11/18 신규 2개는 아직 목록 밖). **Bing 클릭 121→140, 노출 6103→6556**: RSS 641→933/43→53/4.38위, PDF 글 298→365/10→15, 바코드 4820/63(정체). 신규 페이지 Bing 등장 5주째 0/11. **GA4 chatgpt.com 14→23명, 30→59세션**(bing 72세션에 근접). 사용자 답변 대기 3건(Google 확인 5가지·IndexNow·RSS Fetch 실동작). 전체 97파일.)
+마지막 업데이트: 2026-11-30 (**주간 데이터 세션 — 신규 툴 1(`tools/excel-external-links-finder.html`, Excel 클러스터 4번째), 보강 0.** **Bing이 6주 만에 신규 페이지를 집기 시작**: code-128-bulk-generator 3노출/5.67위, excel-name-already-exists 3, excel-name-conflict-fixer 2, inline-svg-wrong-gradient 2 — 신규 발행 가치가 돌아옴. **Bing 클릭 140→160, 노출 6556→6979**(바코드 63→74, RSS 933→1133/53→59/4.25위, PDF 글 365→445/15→16). **GA4 chatgpt.com/ai-assistant 68세션 > bing 67세션 — 처음으로 최대 유입원.** Google: 11/23주 클릭 2/노출 13(7주 만의 클릭), 커버리지 11/27 기준 크롤링됨-미색인 5→6(barcode-batch는 목록에서 빠짐, json-validator-no-upload·robots-txt-mistakes·sitemap-index-files 추가), 발견됨-미색인 21→24(11/18 신규 2개 진입). RSS 제목 변경 1주차: `free rss feed generator` 2.73→2.53위(유지), `rss feed generator` 클릭 4→8 → 유지. 전체 98파일, 툴 36개.)
+
+[이전] 2026-11-23 (**주간 데이터 세션 — 보강 1건(RSS 제목·H1 "Free RSS Feed Generator & Maker — No Signup" + 남의 사이트 피드 찾는 FAQ), 신규 0.** Google 6주째 사실상 0(11/16주 노출 4). **크롤링됨-미색인 3→5: `tools/barcode-batch.html`(Bing 최대 페이지)과 `blog/rss-for-automation.html`도 Google 색인에서 빠짐**, 발견됨-미색인 21 그대로(11/18 신규 2개는 아직 목록 밖). **Bing 클릭 121→140, 노출 6103→6556**: RSS 641→933/43→53/4.38위, PDF 글 298→365/10→15, 바코드 4820/63(정체). 신규 페이지 Bing 등장 5주째 0/11. **GA4 chatgpt.com 14→23명, 30→59세션**(bing 72세션에 근접). 사용자 답변 대기 3건(Google 확인 5가지·IndexNow·RSS Fetch 실동작). 전체 97파일.)
 
 [이전] 2026-11-18 (**신규 제작 세션 — 툴 2개, "Office 파일(PowerPoint)" 클러스터 신설 + Excel 클러스터 확장.** 후보 9개 조사(아래 8번 표): GS1 Digital Link QR 벌크·Google Takeout 메타데이터·Notion export 정리·ZIP 파일명 인코딩은 **포화**(브라우저 툴 이미 존재), PDF 폼 데이터→CSV는 데스크톱/유료 위주라 **후보 보류**, **PowerPoint 용량 분석**(NXPowerLite·Slidewise 유료, 브라우저 툴 0)과 **Excel "Too many different cell formats"/미사용 스타일 정리**(XLStyles=Windows 스토어 앱, Macabacus 유료 애드인, Inquire=Windows 일부 에디션, Aspose=개발자 라이브러리, Sheetize=업로드형 "스타일 전부 지우기") → **공백**. 신규: `tools/powerpoint-size-analyzer.html`(pptx/docx/xlsx 읽기 전용 분석), `tools/excel-style-cleaner.html`(미사용 named style·cellXfs 제거 + 셀 참조 재번호). 전체 97파일 = sitemap 97 = llms.txt 97, 툴 35개.)
 
@@ -109,7 +111,7 @@
 
 ---
 
-## 5. 툴 35개 현황 (2026-11-18 기준)
+## 5. 툴 36개 현황 (2026-11-30 기준)
 
 | 툴 | 파일 | 상태 | 비고 |
 |---|---|---|---|
@@ -126,6 +128,7 @@
 | **(신규, 2026-10-29) Merge Filled PDF Forms** | `tools/merge-pdf-forms.html` | 검증완료 — Node(pdf-lib + pdf.js `getFieldObjects`)로 3모드 결과 구조 확인 + Playwright 실브라우저 업로드→공유 필드명 표→3모드 병합→다운로드 파일을 pdf-lib로 재검사, 375px 확인 | pdf-lib(cdnjs 1.17.1) + 공유 모듈 `assets/js/pdf-forms.js`. 모드: **separate**(기본 — 각 파일 최상위 필드 `T`에 파일명 slug 접두 `w9-alice_applicant.name`, 편집 가능 유지, 편집 시 다른 사본 영향 없음 확인) / **flatten**(`form.flatten()`) / **shared**(이름 유지 → pdf.js가 같은 이름을 한 필드로 묶음 = 버그 재현용, 의도적으로 원할 때만). 병합 후 페이지 위젯의 `/Parent` 체인을 따라 루트 필드를 모아 `/AcroForm`(Fields·DR 폰트 병합·DA)을 재구성 — **pdf-lib `copyPages`는 위젯만 옮기고 AcroForm을 안 옮기기 때문.** 파일별 리포트: 페이지 수·필드 수·서명 필드(병합 후 서명 검증 불가 경고)·XFA(전용이면 "인쇄 후 병합" 안내)·암호화. 50파일·50MB/파일 |
 | **(신규, 2026-11-18) PowerPoint File Size Analyzer** | `tools/powerpoint-size-analyzer.html` | 검증완료 — 문제 덱·docx·xlsx·LO 왕복본 Playwright, 375px | JSZip 읽기 전용. rels 그래프로 사용처 추적, ppi·크롭·중복·무거운 형식·미사용 레이아웃·폰트·비디오·임베디드·썸네일·피벗·used range·스타일 수. 10파일 비교, CSV. 새 "Office 파일" 클러스터 |
 | **(신규, 2026-11-18) Excel Style Cleaner** | `tools/excel-style-cleaner.html` | 검증완료 — openpyxl 전 셀 서식 diff 0, LO 열기 | styles.xml 문자열 수술: 미사용 named style/cellXfs/built-in 제거 + 시트 s= 재번호, 테이블 참조 스타일 유지. 20파일 ZIP |
+| **(신규, 2026-11-30) Excel External Links Finder** | `tools/excel-external-links-finder.html` | 검증완료 — openpyxl·LibreOffice·XML 파싱, x14 DV, 재번호 | `[N]` 사용처 추적(셀·이름·DV·CF·차트·도형·컨트롤·표·피벗·매크로 버튼) + 수식→값, 이름/규칙 삭제, 미사용 링크 파트 삭제·재번호, calcChain 삭제. 20파일 ZIP |
 | **(신규, 2026-11-03) Excel Name Conflict Fixer** | `tools/excel-name-conflict-fixer.html` | 검증완료 — openpyxl로 픽스처 2개(Revenue 정의가 서로 다름, TaxRate·#REF!·숨김 `__123Graph_ACHART_12`·외부 경로·`_xlnm.Print_Area`·미사용·시트 범위 이름) + 가짜 .xls 생성 → Playwright로 업로드·리포트·파일 간 충돌표·3가지 옵션 조합 정리·다운로드 → **openpyxl 재로드 + LibreOffice headless CSV 변환으로 수식 계산값(=Revenue*2 → 20) 확인**, `unzip -t` 무결성, 375px | JSZip만 사용. `.xlsx`(ZIP)에서 `xl/workbook.xml`의 `<definedNames>`만 DOMParser로 편집 후 재압축 — 시트·수식·서식·차트·매크로(vbaProject)는 원본 그대로. 분류: `_xlnm.*`(인쇄영역·필터)·`_xl*`(`_xlfn.` 등) = **항상 보존**, `#REF!` = broken, `[n]`/경로/`[File.xlsx]` = 외부, `hidden="1"`, "미사용"은 다른 XML 파트(시트 수식·차트·유효성·조건부서식)와 다른 이름 정의에서의 토큰 검색 휴리스틱(VBA만 쓰는 이름은 오판 가능 — UI 명시). 옵션: #REF! 제거(기본 ON)/외부 제거/숨김 제거/남은 숨김 공개/미사용 제거. **2개 이상 파일 → 워크북 범위 동일 이름 = "already exists" 유발 목록 + 정의가 다른 것 강조.** .xls는 저장 변환 안내. 100MB·20파일 |
 | RSS Generator | `tools/rss-generator.html` | 검증완료 | "계정불필요/스크래핑아님" 차별점 보강. **GSC 신호 있는 페이지 (아래 8번 참고)** **(11/16 보강) Start from your site**: 사이트/섹션 URL → 워커 `/crawl`로 페이지 제목, sitemap.xml(파일·붙여넣기) → lastmod 날짜, URL 기준 병합. 호스팅 피드 아님 명시. |
 | Sitemap Generator | `tools/sitemap-generator.html` | 검증완료 | |
@@ -280,6 +283,25 @@
 | 2026-07-18 | 4 (+1) | 1149 (+32%) | 22개 |
 | 2026-07-20 | 4 (변화없음) | 1111 (-3%, GSC 처리지연 감안 시 사실상 flat) | 22개 |
 | 2026-07-27 | 5 (+1) | 1649 (+48%) | 35개 |
+
+**2026-11-30 세션 — 데이터 재확인 및 조치 사항**:
+
+- **Google**: 주간 클릭/노출 11/9 0/5 · 11/16 0/4 · **11/23 2/13**(홈 클릭 1→3). 커버리지(11/27): 크롤링됨-미색인 6 = upc-vs-ean, debug-jwt-base64-locally, rss-for-automation + **json-validator-no-upload, robots-txt-mistakes, sitemap-index-files**(신규 이탈). **barcode-batch는 목록에서 빠짐**(재색인 추정). `no-upload-image-compression`은 크롤링됨→발견됨으로 이동. 발견됨-미색인 24 = 기존 21 + 11/18 신규 2(powerpoint-size-analyzer, excel-style-cleaner) + no-upload-image-compression. 원인 확인은 사용자 담당(53항).
+- **Bing: 클릭 140→160, 노출 6556→6979.**
+  - **신규 페이지 첫 등장(6주 만)**: `tools/code-128-bulk-generator.html` 3/5.67위, `blog/excel-name-already-exists-copy-sheet.html` 3/8위, `tools/excel-name-conflict-fixer.html` 2/5위(`excel name conflict fixer` 브랜드성 쿼리), `blog/inline-svg-wrong-gradient.html` 2/6위. → Bing 발견 정체는 IndexNow 없이 풀림(38항 대기시간이 이번엔 5~6주). IndexNow 제안은 철회.
+  - `tools/barcode-batch.html` 4820→4948/63→74/8.63위. 신규 `generate multiple barcodes at once`(4/6위), `create barcode from list`(3/10위), `bulk barcod generator sheet`(2노출/클릭 8 — 이상치, 봇 의심).
+  - `tools/rss-generator.html` 933→**1133/53→59**/4.25위. 제목 변경 1주차: `free rss feed generator` 115→156/2.53위(상승), `rss feed generator` 110→137/클릭 4→8, `best free rss generator` 4/1.75위 신규. `rss creator free`·`rss feed maker free`는 행 숫자 그대로(갱신 안 된 행으로 보임) → 판정 1주 더.
+  - `blog/why-merged-pdf-is-bigger.html` 365→445/15→16.
+- **GA4(11/02~11/29)**: 활성 506, **chatgpt.com/ai-assistant 19명·68세션**(+referral 6) vs bing 50명·67세션, duckduckgo 19, google 2. 페이지뷰 1위 **Code 128 페이지 70(21명, 1인당 3.3뷰)** — Bing 노출이 거의 없는 페이지라 ChatGPT 인용 유입일 가능성 높음. RSS 새 제목 11뷰(이탈 0.375). Excel 이름 글 20, 이름 툴 10.
+
+**조치: 신규 1 — `tools/excel-external-links-finder.html`**(Excel 클러스터, tools/index `data`):
+- **근거·경쟁**: techcommunity "ghost links"·"Break links isn't working"·"Excel cannot find external link" 스레드 다수, mrexcel·wps·thebricks·ablebits 가이드. 도구는 ablebits(유료 애드인), Kutools(유료), excel-link-finder(SourceForge 애드인), Inquire(Windows 일부 에디션) → **브라우저·무업로드·Mac/웹 Excel 대응 도구 0** = 공백. 롱테일: `excel break links not working`, `excel keeps asking to update links but no links`, `excel cannot find external link`, `edit links greyed out`, `remove phantom links excel`.
+- **기능**: workbook.xml `<externalReferences>` 순서 = `[N]` 번호로 연결 파일 목록(경로는 externalLinkN.xml.rels의 External Target, DDE/OLE 구분, PathMissing 표시). 사용처 추적: 셀 수식(공유 수식 자식 포함), 정의된 이름, 데이터 유효성(기본 + x14 extLst), 조건부 서식(기본 + x14), 차트 `<c:f>`(시트·차트 제목), 도형 textlink, 양식 컨트롤(ctrlProps·VML FmlaLink/FmlaRange), 표 계산 열, 외부 피벗 원본, 다른 통합 문서 매크로가 지정된 버튼, 데이터 연결(별개 기능임을 안내). "아무것도 안 쓰는 링크" 표시.
+- **제거 옵션**(기본 모두 on): 외부 참조 셀 수식 → 마지막 값(t="str"은 inlineStr로), 외부 이름 삭제, 외부 DV/CF 규칙 삭제(빈 컨테이너·count·x14 ext·빈 extLst 정리). 그 뒤 **아무 데서도 안 쓰는 링크 파트 삭제**(workbook.xml 항목·rels·Content_Types·파트+rels) + **남은 `[M]` 번호 재매핑**(수식 요소·이름·속성·VML 전부). 셀 수식을 바꿨으면 calcChain 삭제(Excel이 재생성). 차트·도형·컨트롤·표 열이 쓰는 링크는 남기고 수동 수정 안내.
+- **검증**: 링크 3개(셀·공유 수식·문자열 수식·이름·DV·CF / 미사용 / 다른 시트 셀) + calcChain 테스트 파일, x14 DV 변형. 옵션 3조합 → openpyxl로 값·수식·이름·DV·CF 확인, **`[3]`→`[2]` 재번호 확인**, 전 XML well-formed, LibreOffice csv 정상, 375px 가로 스크롤 0. **자기 닫힘 태그(`<c .../>`, `<f t="shared" .../>`, `<cfRule .../>`)가 다음 요소를 삼키는 정규식 버그를 테스트 전 발견·수정 — 문자열 수술 시 `(?<!\/)>` 필수**(54항).
+- **연결**: tools/index·홈 카드, 전 98파일 푸터(Excel Style Cleaner 다음), 이름 픽서 FAQ, excel-name-already-exists 글, PowerPoint 분석기의 외부 링크 경고 → 새 툴. sitemap(신규 + 수정 3 lastmod 11/30), llms.txt.
+
+**판단 메모**: Bing이 신규를 다시 집기 시작했고 Excel 페이지가 첫 노출 → Excel 클러스터 확장이 수익 1순위(사무직 대상). 바코드·RSS는 제목/기능 보강 직후라 이번 주는 관찰.
 
 **2026-11-23 세션 — 데이터 재확인 및 조치 사항**:
 
@@ -1064,10 +1086,20 @@
 51. **(신규, 2026-10-05) HTML 속성값에 큰따옴표를 넣지 말 것 — 검증 스위트에 `<meta ... content="...">` 내부 따옴표 검사를 반드시 포함.** 9/14 DNS 보강 때 description에 `"DNS vs zone vs record"`를 그대로 넣어 meta/og/twitter description 3곳이 `why `에서 잘린 채 3주간 방치됐다. 기존 스위트(태그 균형·링크·JS)로는 안 잡힌다. 검사식: `re.search(r'<meta[^>]+content="[^"]*"[^\s>/]', html)`. description 안에서 인용이 필요하면 따옴표 대신 표현을 바꾸거나 `&quot;`/곡선 따옴표를 쓸 것.
 52. **(신규, 2026-11-09) Google 지표는 3개월 합계가 아니라 주간 추이로 먼저 볼 것 — 합계는 붕괴를 4주 이상 숨긴다.** 10/12부터 노출이 일 50 → 0이 됐는데 3개월 창 합계는 5867 → 5335 → 5009로 "완만한 하락"처럼 보였고, 10/26·11/02 두 세션이 "보합"으로 기록했다. `tools/g2.py` 끝에 주간(월요일 시작) 클릭/노출 출력을 추가했으니 **매주 그 줄을 첫 줄로 읽고**, 2주 연속 50% 이상 빠지면 원인 점검(직접 조치·URL 검사·크롤링 통계는 사용자 확인)부터 할 것. Bing·GA4 소스별 숫자도 같은 원칙(창 합계 말고 직전 창 대비).
 53. **(신규, 2026-11-23) 사용자가 맡겠다고 한 일은 보고서에서 반복 요청하지 말고, 답을 기다리며 작업을 멈추지도 말 것.** Google 원인 확인은 사용자 몫이다. 주간 보고에는 데이터 변화만 적고, 할 수 있는 작업은 그냥 진행한다.
+54. **(신규, 2026-11-30) XML 문자열 수술에서 `<tag ...>…</tag>` 패턴은 반드시 자기 닫힘을 배제할 것: `<tag\b[^>]*?(?<!\/)>`.** 셀(`<c r="A1"/>`), 공유 수식 자식(`<f t="shared" si="0"/>`), `<cfRule .../>`는 흔하고, 배제하지 않으면 `[^>]*`가 `/`를 먹고 다음 요소까지 삼켜 데이터를 지운다. 테스트 파일에 자기 닫힘 요소를 반드시 섞을 것.
 
 ---
 
 ## 12. 다음에 할 일 (우선순위 순)
+
+**★ 2026-11-30 세션 기준 다음 할 일**
+
+- **A. 새로 잡힌 Bing 페이지 4개 + 신규 외부 링크 툴 추적.** 예상 롱테일: `excel break links not working`, `excel cannot find external link`, `remove external links excel`, `edit links still shows file`.
+- **B. RSS 제목 판정 2주차**(`rss creator free`/`rss feed maker free` 행 갱신 여부, 5위 밖이면 원복).
+- **C. ChatGPT 최대 유입원** — Code 128 페이지가 GA4 1위(70뷰)인데 Bing 노출 거의 없음 = ChatGPT 인용 가능성. GA4 "세션 소스/매체 × 방문 페이지"를 받으면 확인 → 해당 페이지 첫 문단·llms.txt 보강.
+- **D. Excel 클러스터 다음 후보**: veryHidden 시트 찾기/표시, 사용 범위(Ctrl+End) 과대 정리(분석기에서 이미 진단), PDF 폼→CSV(보류 후보).
+- **E. IndexNow 제안은 철회**(Bing이 자연 발견 재개).
+- **(수익화 항목은 9-1-1의 트래픽 조건을 실측으로 충족하기 전까지 이 목록에 올리지 말 것.)**
 
 **★ 2026-11-23 세션 기준 다음 할 일**
 

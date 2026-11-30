@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excel Break Links Not Working? Find & Remove Hidden External Links | FreeToolDev</title>
+<meta name="description" content="Find the external links Break Links misses in Excel: names, drop-down lists, conditional formatting, charts and controls. See where each is used and remove it. No macros, no upload.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://freetooldev.com/tools/excel-external-links-finder.html">
+<meta property="og:title" content="Excel Break Links Not Working? Find &amp; Remove Hidden External Links | FreeToolDev">
+<meta property="og:description" content="Find the external links Break Links misses in Excel: names, drop-down lists, conditional formatting, charts and controls. See where each is used and remove it. No macros, no upload.">
+<meta property="og:image" content="https://freetooldev.com/assets/img/og-image.png">
+<meta property="og:site_name" content="FreeToolDev">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Excel Break Links Not Working? Find &amp; Remove Hidden External Links | FreeToolDev">
+<meta name="twitter:description" content="Find the external links Break Links misses in Excel: names, drop-down lists, conditional formatting, charts and controls. See where each is used and remove it. No macros, no upload.">
+<meta name="twitter:image" content="https://freetooldev.com/assets/img/og-image.png">
+<link rel="canonical" href="https://freetooldev.com/tools/excel-external-links-finder.html">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script defer src="/assets/js/nav-behavior.js"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-6PV8P7CQ31"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-6PV8P7CQ31');
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/index.html">FreeTool<span class="dot">Dev</span></a>
+      <nav class="main-nav" id="mainNav">
+        <a href="/tools/index.html">Tools</a>
+        <a href="/blog/index.html">Blog</a>
+        <a href="/about.html">About</a>
+      </nav>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu">MENU</button>
+    </div>
+  </header>
+
+<section class="tool-page-head blueprint-bg">
+  <div class="wrap">
+    <span class="eyebrow">Spreadsheet · Batch · No-upload</span>
+    <h1>Excel Break Links Not Working? Find Hidden Links</h1>
+    <p>Excel keeps asking to update links, Edit Links lists a file you can't find anywhere, or Break Links does nothing? The link is usually hiding where Find can't see it: in a defined name, a drop-down list (data validation), a conditional formatting rule, a chart series or a form control. Drop your .xlsx or .xlsm files here to see every linked file and exactly where each one is used, then download a copy with the links removed. Nothing is uploaded, and no macros or add-ins are needed.</p>
+  </div>
+</section>
+
+<section class="workspace section-paper">
+  <div class="wrap">
+    <div class="panel">
+      <h3>1. Add Excel files</h3>
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" accept=".xlsx,.xlsm,.xltx,.xltm,.xls" multiple>
+        Drag .xlsx / .xlsm files here or click to browse<br>
+        <span style="font-size:0.78rem;">Up to 20 workbooks, 200 MB each · .xls must be saved as .xlsx first · read in your browser, nothing uploaded</span>
+      </div>
+      <div class="progress-status" id="progressStatus"><span class="spinner"></span><span id="progressText"></span></div>
+      <div id="fileReport" style="margin-top:6px;"></div>
+    </div>
+
+    <div class="panel" style="margin-top:24px;">
+      <h3>2. Choose what to remove</h3>
+      <div style="display:flex; flex-direction:column; gap:10px; font-size:0.92rem; color:#2c3540;">
+        <label style="display:flex; gap:10px; align-items:flex-start; font-weight:500; font-size:0.92rem; color:#2c3540;"><input type="checkbox" id="optCells" checked style="margin-top:4px;"> <span><strong>Turn cell formulas that use other workbooks into their last values</strong>, which is what Break Links does. Other formulas stay as they are.</span></label>
+        <label style="display:flex; gap:10px; align-items:flex-start; font-weight:500; font-size:0.92rem; color:#2c3540;"><input type="checkbox" id="optNames" checked style="margin-top:4px;"> <span><strong>Remove defined names that point to other workbooks</strong>, including hidden ones. Break Links never touches names, which is the most common reason a link won't go away.</span></label>
+        <label style="display:flex; gap:10px; align-items:flex-start; font-weight:500; font-size:0.92rem; color:#2c3540;"><input type="checkbox" id="optRules" checked style="margin-top:4px;"> <span><strong>Remove data validation and conditional formatting rules that point to other workbooks.</strong> The drop-down list or highlighting rule that used the other file goes away. Rules that don't use it are kept.</span></label>
+      </div>
+      <p style="margin-top:10px; font-size:0.88rem; color:#2c3540;">Links that nothing uses any more are always removed, so they stop showing in Edit Links. Charts, text boxes, form controls and buttons that use another file are listed in the report for you to repoint in Excel.</p>
+      <div class="toolbar">
+        <button class="btn btn-amber" id="cleanBtn">Remove links &amp; download →</button>
+        <button class="btn btn-outline" id="clearBtn">Clear files</button>
+      </div>
+      <p style="margin-top:12px; font-size:0.85rem; color:#5a6472;">Values, formatting, other formulas, charts, tables and macros are copied across untouched. Keep your original as a backup anyway.</p>
+    </div>
+
+    <div class="panel" style="margin-top:24px;">
+      <h3>3. Result</h3>
+      <div id="resultArea"><p class="result-empty">// Cleaned files will appear here</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-navy">
+  <div class="wrap prose" style="max-width:720px;">
+    <h2>Why Break Links doesn't remove them</h2>
+    <p>When a workbook refers to another file, Excel stores that file once in a list of external links, the list Edit Links shows, and every formula that uses it points at its number in that list. In the file itself a reference looks like <code>[1]Sheet1!$A$1</code>, and you see it as <code>'C:\Reports\[Budget.xlsx]Sheet1'!$A$1</code>. The link stays in the list as long as anything still uses that number.</p>
+    <p>Break Links converts formulas in cells to their values, and that's all. A defined name that points at the other file, a drop-down list whose source is in the other file, a conditional formatting rule, a chart series or a button assigned to a macro in the other file all keep the number in use, so Excel keeps the link, keeps asking to update it and shows it again in Edit Links. Find (Ctrl+F) doesn't search names, rules or charts, which is why the link seems to be nowhere.</p>
+    <p>Links like this usually arrive by copying a sheet or a range from another workbook: names, validation lists and formatting rules come along and keep pointing at the file they came from.</p>
+
+    <h2>Fixing what's left by hand</h2>
+    <ul>
+      <li><strong>Charts</strong>: click the chart → Chart Design → Select Data, and change each series that names the other file.</li>
+      <li><strong>Text boxes and shapes</strong>: select the shape and look at the formula bar. Delete or change the reference.</li>
+      <li><strong>Form controls</strong>: right-click → Format Control → Control tab, and fix the input range or cell link.</li>
+      <li><strong>Buttons</strong>: right-click → Assign Macro, and pick a macro in this workbook.</li>
+      <li><strong>Pivot tables</strong>: PivotTable Analyze → Change Data Source.</li>
+    </ul>
+
+    <h2>FAQ</h2>
+    <h3>Will my other formulas change?</h3>
+    <p>No. Only formulas that refer to another workbook are converted, and each keeps the value it showed when the file was last saved, the same as Break Links. Formulas within the workbook are untouched. If some links are kept, the remaining references are renumbered so they still point at the right file.</p>
+    <h3>Excel still asks to update links after cleaning.</h3>
+    <p>Check the report for charts, shapes, form controls, buttons or pivot tables that use another file. Those can't be changed safely from outside Excel. Once you've repointed them, run the file through again. Also check Data → Queries &amp; Connections: data connections are a separate feature from links and aren't listed by Edit Links.</p>
+    <h3>Does it work for files from Excel for Mac or the web?</h3>
+    <p>Yes. It reads the .xlsx file itself, so it works the same whichever Excel saved it, and you don't need macro permission or an add-in, which also helps on company computers where both are blocked.</p>
+    <h3>Is my file uploaded?</h3>
+    <p>No. The workbook is opened and rewritten in this tab using <a href="https://stuk.github.io/jszip/" target="_blank" rel="noopener">JSZip</a>. Nothing is sent to a server. Copied sheets often bring other leftovers too: the <a href="/tools/excel-name-conflict-fixer.html">Excel name conflict fixer</a> removes hidden and broken names, and the <a href="/tools/excel-style-cleaner.html">Excel style cleaner</a> removes the unused styles behind <em>Too many different cell formats</em>.</p>
+  </div>
+</section>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="col">
+          <h4>Tools</h4>
+          <a href="/tools/base64.html">Base64 Encode/Decode</a>
+          <a href="/tools/url-encoder.html">Bulk URL Encoder/Decoder</a>
+          <a href="/tools/csv-to-json.html">CSV to JSON (Batch)</a>
+          <a href="/tools/json-yaml-converter.html">JSON ↔ YAML Converter</a>
+          <a href="/tools/csv-tsv-converter.html">CSV ↔ TSV Converter</a>
+          <a href="/tools/excel-name-conflict-fixer.html">Excel Name Conflict Fixer</a>
+          <a href="/tools/excel-style-cleaner.html">Excel Style Cleaner</a>
+          <a href="/tools/excel-external-links-finder.html">Excel External Links Finder</a>
+          <a href="/tools/json-validator.html">Bulk JSON Validator &amp; Formatter</a>
+          <a href="/tools/image-batch.html">Bulk Image Tool</a>
+          <a href="/tools/svg-optimizer.html">Bulk SVG Optimizer</a>
+          <a href="/tools/svg-id-collision-checker.html">Bulk SVG ID Collision Checker</a>
+          <a href="/tools/pdf-merge-compress.html">Bulk PDF Merge &amp; Compress</a>
+          <a href="/tools/merge-pdf-forms.html">Merge Filled PDF Forms</a>
+          <a href="/tools/powerpoint-size-analyzer.html">PowerPoint File Size Analyzer</a>
+          <a href="/tools/rss-generator.html">RSS Generator</a>
+          <a href="/tools/sitemap-generator.html">Sitemap Generator</a>
+          <a href="/tools/sitemap-validator.html">Bulk Sitemap Validator</a>
+          <a href="/tools/robots-txt-generator.html">robots.txt Generator</a>
+          <a href="/tools/llms-txt-generator.html">llms.txt Generator</a>
+          <a href="/tools/humans-txt-generator.html">Humans.txt Generator</a>
+          <a href="/tools/meta-length-checker.html">Bulk Meta Length Checker</a>
+          <a href="/tools/text-diff-checker.html">Bulk Text Diff Checker</a>
+          <a href="/tools/json-schema-validator.html">Bulk JSON Schema Validator</a>
+          <a href="/tools/og-card-checker.html">Bulk OG &amp; Twitter Card Checker</a>
+          <a href="/tools/og-image-generator.html">Bulk OG Image Generator</a>
+          <a href="/tools/heading-structure-checker.html">Bulk Heading Structure Checker</a>
+          <a href="/tools/frontmatter-checker.html">Bulk Markdown Front Matter Checker</a>
+          <a href="/tools/json-field-consistency.html">Bulk JSON Field Consistency Checker</a>
+          <a href="/tools/package-json-version-checker.html">Bulk package.json Version Checker</a>
+          <a href="/tools/ip-dns-ssl.html">IP / DNS / SSL Lookup</a>
+          <a href="/tools/site-crawler.html">Site Crawler &amp; Audit</a>
+          <a href="/tools/jwt-decoder.html">JWT Decoder (Batch)</a>
+          <a href="/tools/qr-batch.html">Bulk QR Code Generator</a>
+          <a href="/tools/barcode-batch.html">Bulk Barcode Generator</a>
+          <a href="/tools/code-128-bulk-generator.html">Bulk Code 128 Generator</a>
+        </div>
+        <div class="col">
+          <h4>Site</h4>
+          <a href="/tools/index.html">All Tools</a>
+          <a href="/blog/index.html">Blog</a>
+          <a href="/about.html">About</a>
+          <a href="/privacy.html">Privacy</a>
+          <a href="/contact.html">Contact</a>
+        </div>
+        <div class="col">
+          <h4>Freetooldev</h4>
+          <p style="max-width:240px;">Free bulk/batch utilities for developers &amp; designers. Nothing leaves your browser.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">&copy; <span id="year"></span> FreeToolDev &mdash; All tools run locally in your browser.</div>
+    </div>
+  </footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var MAX_FILE = 200 * 1024 * 1024, MAX_FILES = 20;
+  var dropzone = document.getElementById('dropzone'), fileInput = document.getElementById('fileInput');
+  var fileReport = document.getElementById('fileReport'), resultArea = document.getElementById('resultArea');
+  var progress = document.getElementById('progressStatus'), progressText = document.getElementById('progressText');
+  var books = [];
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function unxml(s) { return String(s).replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); }
+  function attr(tag, name) { var m = new RegExp('\\s' + name + '="([^"]*)"').exec(tag); return m ? unxml(m[1]) : null; }
+  function dirOf(p) { var i = p.lastIndexOf('/'); return i < 0 ? '' : p.slice(0, i); }
+  function base(p) { return p.split('/').pop(); }
+  function resolve(from, target) {
+    if (target.charAt(0) === '/') return target.slice(1);
+    var parts = dirOf(from) ? dirOf(from).split('/') : [];
+    target.split('/').forEach(function (s) { if (s === '..') parts.pop(); else if (s && s !== '.') parts.push(s); });
+    return parts.join('/');
+  }
+  function relsPath(part) { return (dirOf(part) ? dirOf(part) + '/' : '') + '_rels/' + base(part) + '.rels'; }
+  async function readRels(zip, part) {
+    var f = zip.file(relsPath(part)); if (!f) return [];
+    var t = await f.async('string'), out = [], m, re = /<Relationship\b[^>]*>/g;
+    while ((m = re.exec(t))) {
+      var tag = m[0], mode = attr(tag, 'TargetMode'), tg = attr(tag, 'Target') || '';
+      out.push({ id: attr(tag, 'Id'), type: (attr(tag, 'Type') || '').split('/').pop(), target: mode === 'External' ? null : resolve(part, tg), ext: mode === 'External' ? tg : null, tag: tag });
+    }
+    return out;
+  }
+  // [N] external references inside a formula: [1]Sheet1!A1, '[2]My Sheet'!B2, [1]!Name
+  var EXT_RE = /\[(\d+)\](?=[^\[\]!"]*!)/g;
+  function extIdx(f) { var s = {}, m; EXT_RE.lastIndex = 0; while ((m = EXT_RE.exec(f))) s[+m[1]] = 1; return Object.keys(s).map(Number); }
+  var FORMULA_EL = /(<(?:\w+:)?(f|formula|formula1|formula2|calculatedColumnFormula)\b[^>]*>)([\s\S]*?)(<\/(?:\w+:)?\2>)/g;
+  var FORMULA_ATTR = /(\s(?:textlink|fmlaLink|fmlaRange|fmlaGroup|fmlaTxbx)=")([^"]*)(")/g;
+  var VML_FMLA = /(<x:(FmlaLink|FmlaRange|FmlaMacro|FmlaGroup|FmlaTxbx)>)([\s\S]*?)(<\/x:\2>)/g;
+  function cleanPath(p) { try { p = decodeURIComponent(p); } catch (e) { } return p.replace(/^file:\/\/\/?/i, ''); }
+
+  async function load(file) {
+    var zip = await JSZip.loadAsync(file);
+    if (!zip.file('xl/workbook.xml')) throw new Error('No workbook part found. Is this an .xlsx or .xlsm file? Old .xls files need to be saved as .xlsx first.');
+    var wbXml = await zip.file('xl/workbook.xml').async('string');
+    var wbRels = await readRels(zip, 'xl/workbook.xml');
+    function relById(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+    // sheets
+    var sheets = [], m, re = /<(?:\w+:)?sheet\b[^>]*>/g;
+    while ((m = re.exec(wbXml))) { var r = relById(wbRels, attr(m[0], 'r:id')); if (r && r.target) sheets.push({ name: attr(m[0], 'name'), part: r.target }); }
+    var sheetOf = {}; sheets.forEach(function (s) { sheetOf[s.part] = s.name; });
+    // external links in workbook order: index N is the Nth <externalReference>
+    var links = [], er = /<(?:\w+:)?externalReference\b[^>]*>/g, n = 0;
+    while ((m = er.exec(wbXml))) {
+      n++; var rr = relById(wbRels, attr(m[0], 'r:id')); if (!rr || !rr.target) continue;
+      var lp = rr.target, lx = zip.file(lp) ? await zip.file(lp).async('string') : '';
+      var lrels = await readRels(zip, lp), kind = /<(?:\w+:)?ddeLink\b/.test(lx) ? 'DDE link' : /<(?:\w+:)?oleLink\b/.test(lx) ? 'Linked object (OLE)' : 'Workbook';
+      var pathRel = lrels.filter(function (x) { return x.ext != null; })[0];
+      var target = pathRel ? cleanPath(pathRel.ext) : (attr((/<(?:\w+:)?ddeLink\b[^>]*>/.exec(lx) || [''])[0], 'ddeService') || '') + ' ' + (attr((/<(?:\w+:)?ddeLink\b[^>]*>/.exec(lx) || [''])[0], 'ddeTopic') || '');
+      links.push({ idx: n, part: lp, relId: rr.id, kind: kind, target: target.trim() || '(unknown path)', missing: pathRel && /PathMissing/i.test(pathRel.type), uses: { cells: [], names: [], dv: [], cf: [], charts: [], shapes: [], controls: [], tables: [] } });
+    }
+    var byIdx = {}; links.forEach(function (l) { byIdx[l.idx] = l; });
+    function add(f, bucket, label) { extIdx(f).forEach(function (i) { if (byIdx[i]) byIdx[i].uses[bucket].push(label); }); }
+    // defined names
+    var dn = /<(?:\w+:)?definedName\b([^>]*)>([\s\S]*?)<\/(?:\w+:)?definedName>/g;
+    while ((m = dn.exec(wbXml))) add(unxml(m[2]), 'names', attr(m[0], 'name'));
+    // sheets: cells, data validation, conditional formatting
+    var sheetText = {};
+    for (var si = 0; si < sheets.length; si++) {
+      var sp = sheets[si].part, sn = sheets[si].name; if (!zip.file(sp)) continue;
+      var t = await zip.file(sp).async('string'); sheetText[sp] = t;
+      var cre = /<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g, c;
+      var sharedExt = {};
+      while ((c = cre.exec(t))) {
+        if (!c[2]) continue; var fm = /<(?:\w+:)?f\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?f>)/.exec(c[2]); if (!fm) continue;
+        var ftxt = unxml(fm[2] || ''), ref = attr(c[0], 'r');
+        if (ftxt && extIdx(ftxt).length) { add(ftxt, 'cells', sn + '!' + ref); if (attr(fm[0], 't') === 'shared' && attr(fm[0], 'si') != null) sharedExt[attr(fm[0], 'si')] = extIdx(ftxt); }
+        else if (!ftxt && attr(fm[0], 't') === 'shared' && sharedExt[attr(fm[0], 'si')]) sharedExt[attr(fm[0], 'si')].forEach(function (i) { if (byIdx[i]) byIdx[i].uses.cells.push(sn + '!' + ref); });
+      }
+      var dv = /<(?:\w+:)?dataValidation\b[^>]*?(?<!\/)>[\s\S]*?<\/(?:\w+:)?dataValidation>/g, d;
+      while ((d = dv.exec(t))) { var rng = attr(d[0], 'sqref') || ((/<xm:sqref>([^<]*)<\/xm:sqref>/.exec(d[0]) || [])[1]) || ''; add(unxml(d[0].replace(/<[^>]+>/g, ' ')), 'dv', sn + '!' + rng); }
+      var cf = /<(?:\w+:)?conditionalFormatting\b[^>]*>[\s\S]*?<\/(?:\w+:)?conditionalFormatting>/g, k;
+      while ((k = cf.exec(t))) { var r2 = attr(k[0], 'sqref') || ((/<xm:sqref>([^<]*)<\/xm:sqref>/.exec(k[0]) || [])[1]) || ''; var ff = ''; var fe = /<(?:\w+:)?(?:formula|f)\b[^>]*>([\s\S]*?)<\/(?:\w+:)?(?:formula|f)>/g, q; while ((q = fe.exec(k[0]))) ff += ' ' + unxml(q[1]); add(ff, 'cf', sn + '!' + r2); }
+    }
+    // charts, drawings, controls, tables, pivots: walk each sheet's relationships
+    var pivots = [], macros = [], scanned = {};
+    for (var s2 = 0; s2 < sheets.length; s2++) {
+      var srels = await readRels(zip, sheets[s2].part), sname = sheets[s2].name;
+      for (var ri = 0; ri < srels.length; ri++) {
+        var rel = srels[ri]; if (!rel.target || !zip.file(rel.target)) continue;
+        var tx = await zip.file(rel.target).async('string'); scanned[rel.target] = 1;
+        if (rel.type === 'drawing') {
+          var am; FORMULA_ATTR.lastIndex = 0; while ((am = FORMULA_ATTR.exec(tx))) add(unxml(am[2]), 'shapes', sname + ' (text box or shape)');
+          var mm, mre = /\smacro="([^"]+)"/g; while ((mm = mre.exec(tx))) { var mv = unxml(mm[1]); if (/\.xl\w*'?!|\[\d+\]/i.test(mv)) macros.push(sname + ': ' + mv); }
+          var drels = await readRels(zip, rel.target);
+          for (var di = 0; di < drels.length; di++) {
+            var dr = drels[di]; if (dr.type !== 'chart' || !dr.target || !zip.file(dr.target)) continue;
+            var ct = await zip.file(dr.target).async('string'); scanned[dr.target] = 1; var fm2, fr = /<(?:\w+:)?f>([\s\S]*?)<\/(?:\w+:)?f>/g;
+            var title = (/<c:tx>[\s\S]*?<a:t>([^<]*)<\/a:t>/.exec(ct) || [])[1];
+            while ((fm2 = fr.exec(ct))) add(unxml(fm2[1]), 'charts', 'chart' + (title ? ' "' + unxml(title) + '"' : ' ' + base(dr.target)) + ' on ' + sname);
+          }
+        } else if (rel.type === 'vmlDrawing') {
+          var vm; VML_FMLA.lastIndex = 0; while ((vm = VML_FMLA.exec(tx))) { var val = unxml(vm[3]); if (vm[2] === 'FmlaMacro') { if (/\.xl\w*'?!|\[\d+\]/i.test(val)) macros.push(sname + ': ' + val); } else add(val, 'controls', sname + ' (form control)'); }
+        } else if (rel.type === 'ctrlProp') {
+          var cm; FORMULA_ATTR.lastIndex = 0; while ((cm = FORMULA_ATTR.exec(tx))) add(unxml(cm[2]), 'controls', sname + ' (form control)');
+        } else if (rel.type === 'table') {
+          var tm, tre = /<(?:\w+:)?calculatedColumnFormula\b[^>]*>([\s\S]*?)<\/(?:\w+:)?calculatedColumnFormula>/g; while ((tm = tre.exec(tx))) add(unxml(tm[1]), 'tables', sname + ' table ' + (attr(tx, 'displayName') || base(rel.target)));
+        } else if (rel.type === 'pivotTable') {
+          var prels = await readRels(zip, rel.target);
+          for (var pi = 0; pi < prels.length; pi++) {
+            if (prels[pi].type !== 'pivotCacheDefinition' || !prels[pi].target) continue;
+            var crels = await readRels(zip, prels[pi].target);
+            crels.forEach(function (x) { if (x.ext) pivots.push(sname + ': ' + cleanPath(x.ext)); });
+          }
+        }
+      }
+    }
+    var conns = [];
+    if (zip.file('xl/connections.xml')) { var cx = await zip.file('xl/connections.xml').async('string'), cc, cre2 = /<(?:\w+:)?connection\b[^>]*>/g; while ((cc = cre2.exec(cx))) conns.push(attr(cc[0], 'name') || 'connection'); }
+    return { file: file, name: file.name, zip: zip, wbXml: wbXml, wbRels: wbRels, sheets: sheets, sheetText: sheetText, links: links, pivots: pivots, macros: macros, conns: conns, hasVba: !!zip.file('xl/vbaProject.bin') };
+  }
+
+  var LABELS = { cells: 'cell formulas', names: 'defined names', dv: 'data validation (drop-down lists)', cf: 'conditional formatting', charts: 'charts', shapes: 'text boxes / shapes', controls: 'form controls', tables: 'table calculated columns' };
+  function usesHtml(l) {
+    var parts = Object.keys(LABELS).filter(function (k) { return l.uses[k].length; }).map(function (k) {
+      var u = l.uses[k], uniq = u.filter(function (x, i) { return u.indexOf(x) === i; });
+      return '<li><strong>' + uniq.length + ' ' + LABELS[k] + '</strong>: ' + esc(uniq.slice(0, 8).join(', ')) + (uniq.length > 8 ? ', …' : '') + '</li>';
+    });
+    if (!parts.length) return '<p style="font-size:0.85rem; color:#2c3540; margin:4px 0 0;">Nothing in the workbook uses it. It\'s a leftover that Edit Links still lists, and it\'s safe to remove.</p>';
+    return '<ul style="margin:4px 0 0; padding-left:20px; font-size:0.85rem; color:#2c3540;">' + parts.join('') + '</ul>';
+  }
+  function renderBooks() {
+    fileReport.innerHTML = books.map(function (b) {
+      if (b.error) return '<div class="file-row"><span class="fname">' + esc(b.name) + '</span><span class="fstatus" style="color:#b04545;">' + esc(b.error) + '</span></div>';
+      var h = '<div class="panel" style="margin-top:12px; padding:16px;"><div style="font-weight:600; overflow-wrap:anywhere;">' + esc(b.name) + '</div>';
+      if (!b.links.length) h += '<p style="font-size:0.88rem; color:#2c3540; margin-top:6px;">No links to other workbooks are stored in this file.' + (b.conns.length ? ' It has ' + b.conns.length + ' data connection(s) (' + esc(b.conns.slice(0, 4).join(', ')) + '), which live under Data → Queries &amp; Connections, not Edit Links.' : '') + '</p>';
+      else {
+        h += '<p style="font-size:0.88rem; color:#2c3540; margin-top:6px;"><strong>' + b.links.length + ' linked file(s)</strong> that Edit Links lists:</p>';
+        h += b.links.map(function (l) {
+          return '<div style="margin-top:10px; padding-left:10px; border-left:3px solid #d9d4c7;"><div style="font-size:0.88rem; overflow-wrap:anywhere;"><code>[' + l.idx + ']</code> ' + esc(l.target) + (l.kind !== 'Workbook' ? ' · ' + esc(l.kind) : '') + (l.missing ? ' · <span style="color:#b04545;">file not found when last saved</span>' : '') + '</div>' + usesHtml(l) + '</div>';
+        }).join('');
+      }
+      if (b.pivots.length) h += '<p style="font-size:0.85rem; color:#8a5a00; margin-top:10px;">Pivot tables reading from another file: ' + esc(b.pivots.slice(0, 5).join('; ')) + '. Fix in Excel: PivotTable Analyze → Change Data Source.</p>';
+      if (b.macros.length) h += '<p style="font-size:0.85rem; color:#8a5a00; margin-top:6px;">Buttons or shapes assigned to a macro in another workbook: ' + esc(b.macros.slice(0, 5).join('; ')) + '. Fix in Excel: right-click the button → Assign Macro.</p>';
+      return h + '</div>';
+    }).join('');
+  }
+
+  function clean(b, opt) {
+    var files = {}, removedCells = 0, removedNames = 0, removedDv = 0, removedCf = 0, removedCalc = false;
+    var linkSet = {}; b.links.forEach(function (l) { linkSet[l.idx] = l; });
+    function hasExt(s) { return extIdx(s).some(function (i) { return linkSet[i]; }); }
+    // 1. sheets
+    b.sheets.forEach(function (s) {
+      var t = b.sheetText[s.part]; if (t == null) return; var orig = t;
+      if (opt.cells) {
+        var shared = {}, cm, cre = /<(?:\w+:)?f\b([^>]*?)(?<!\/)>([\s\S]*?)<\/(?:\w+:)?f>/g;
+        while ((cm = cre.exec(t))) if (attr(cm[0], 't') === 'shared' && attr(cm[0], 'si') != null && hasExt(unxml(cm[2]))) shared[attr(cm[0], 'si')] = 1;
+        t = t.replace(/<((?:\w+:)?c)\b([^>]*?)(?<!\/)>([\s\S]*?)<\/\1>/g, function (all, tag, attrs, inner) {
+          var fm = /<(?:\w+:)?f\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?f>)/.exec(inner); if (!fm) return all;
+          var ft = unxml(fm[2] || ''), isShared = attr(fm[0], 't') === 'shared' && shared[attr(fm[0], 'si')];
+          if (!(ft && hasExt(ft)) && !isShared) return all;
+          removedCells++;
+          var rest = inner.replace(fm[0], ''), typ = attr('<x ' + attrs + '>', 't');
+          if (typ === 'str') {
+            var v = (/<(?:\w+:)?v>([\s\S]*?)<\/(?:\w+:)?v>/.exec(rest) || [])[1] || '';
+            rest = rest.replace(/<(?:\w+:)?v>[\s\S]*?<\/(?:\w+:)?v>/, '') + '<is><t xml:space="preserve">' + v + '</t></is>';
+            attrs = attrs.replace(/\st="str"/, ' t="inlineStr"');
+          }
+          if (!/<(?:\w+:)?(v|is)\b/.test(rest)) { attrs = attrs.replace(/\st="[^"]*"/, ''); return '<' + tag + attrs + '/>'; }
+          return '<' + tag + attrs + '>' + rest + '</' + tag + '>';
+        });
+      }
+      if (opt.rules) {
+        t = t.replace(/<((?:\w+:)?dataValidation)\b[^>]*?(?<!\/)>[\s\S]*?<\/\1>/g, function (all) { if (hasExt(unxml(all.replace(/<[^>]+>/g, ' ')))) { removedDv++; return ''; } return all; });
+        t = t.replace(/<((?:\w+:)?cfRule)\b[^>]*?(?<!\/)>[\s\S]*?<\/\1>/g, function (all) {
+          var ff = '', q, fe = /<(?:\w+:)?(?:formula|f)\b[^>]*>([\s\S]*?)<\/(?:\w+:)?(?:formula|f)>/g; while ((q = fe.exec(all))) ff += ' ' + unxml(q[1]);
+          if (hasExt(ff)) { removedCf++; return ''; } return all;
+        });
+        // drop emptied containers and fix counts
+        t = t.replace(/<((?:\w+:)?conditionalFormatting)\b[^>]*>(?:(?!<(?:\w+:)?cfRule\b)[\s\S])*?<\/\1>/g, '');
+        t = t.replace(/<((?:\w+:)?dataValidations)\b([^>]*)>([\s\S]*?)<\/\1>/g, function (all, tag, attrs, inner) {
+          var cnt = (inner.match(/<(?:\w+:)?dataValidation\b/g) || []).length; if (!cnt) return '';
+          return '<' + tag + attrs.replace(/(\scount=")\d+(")/, '$1' + cnt + '$2') + '>' + inner + '</' + tag + '>';
+        });
+        t = t.replace(/<(x14:conditionalFormattings|x14:dataValidations)\b[^>]*\/>|<(x14:conditionalFormattings|x14:dataValidations)\b[^>]*>\s*<\/\2>/g, '');
+        t = t.replace(/<ext\b[^>]*uri="\{(?:78C0D931-6437-407d-A8EE-F0AAD7539E65|CCE6A557-97BC-4b89-ADB6-D9C93CAAB3DF)\}"[^>]*>\s*<\/ext>/gi, '');
+        t = t.replace(/<((?:\w+:)?extLst)\b[^>]*>\s*<\/\1>/g, '');
+      }
+      if (t !== orig) files[s.part] = t;
+    });
+    // 2. defined names
+    var wb = b.wbXml;
+    if (opt.names) {
+      wb = wb.replace(/<((?:\w+:)?definedName)\b[^>]*>([\s\S]*?)<\/\1>/g, function (all, tag, inner) { if (hasExt(unxml(inner))) { removedNames++; return ''; } return all; });
+      wb = wb.replace(/<((?:\w+:)?definedNames)\b[^>]*>\s*<\/\1>/g, '');
+    }
+    // 3. which links are still referenced anywhere?
+    var still = {};
+    function scan(text) { if (!text) return; var m; FORMULA_EL.lastIndex = 0; while ((m = FORMULA_EL.exec(text))) extIdx(unxml(m[3])).forEach(function (i) { still[i] = 1; });
+      FORMULA_ATTR.lastIndex = 0; while ((m = FORMULA_ATTR.exec(text))) extIdx(unxml(m[2])).forEach(function (i) { still[i] = 1; });
+      VML_FMLA.lastIndex = 0; while ((m = VML_FMLA.exec(text))) extIdx(unxml(m[3])).forEach(function (i) { still[i] = 1; });
+      var d; var dre = /<(?:\w+:)?definedName\b[^>]*>([\s\S]*?)<\/(?:\w+:)?definedName>/g; while ((d = dre.exec(text))) extIdx(unxml(d[1])).forEach(function (i) { still[i] = 1; }); }
+    return { files: files, wb: wb, scan: scan, still: still, counts: function () { return { cells: removedCells, names: removedNames, dv: removedDv, cf: removedCf }; } };
+  }
+
+  async function buildOutput(b, opt) {
+    var r = clean(b, opt), zip = await JSZip.loadAsync(b.file);
+    Object.keys(r.files).forEach(function (p) { zip.file(p, r.files[p]); });
+    // scan every part that can hold formulas, using the edited text where we have it
+    var formulaParts = Object.keys(zip.files).filter(function (p) { return /^xl\/(worksheets|chartsheets|charts|drawings|ctrlProps|tables|macrosheets)\/[^/]+\.(xml|vml)$/.test(p); });
+    var texts = {};
+    for (var i = 0; i < formulaParts.length; i++) { var p = formulaParts[i]; texts[p] = r.files[p] != null ? r.files[p] : await zip.file(p).async('string'); r.scan(texts[p]); }
+    r.scan(r.wb);
+    var drop = b.links.filter(function (l) { return !r.still[l.idx] && opt.unused; });
+    var keep = b.links.filter(function (l) { return drop.indexOf(l) < 0; });
+    var wb = r.wb;
+    if (drop.length) {
+      var map = {}; keep.forEach(function (l, i) { map[l.idx] = i + 1; });
+      var dropIds = {}; drop.forEach(function (l) { dropIds[l.relId] = 1; });
+      wb = wb.replace(/<(?:\w+:)?externalReference\b[^>]*\/>/g, function (tag) { return dropIds[attr(tag, 'r:id')] ? '' : tag; });
+      wb = wb.replace(/<((?:\w+:)?externalReferences)\b[^>]*>\s*<\/\1>/g, '');
+      function renum(s) { return s.replace(EXT_RE, function (all, n) { return map[+n] != null ? '[' + map[+n] + ']' : all; }); }
+      function renumXml(text) {
+        return text.replace(FORMULA_EL, function (a, o, n, inner, c) { return o + renum(inner) + c; })
+          .replace(FORMULA_ATTR, function (a, o, v, c) { return o + renum(v) + c; })
+          .replace(VML_FMLA, function (a, o, n, inner, c) { return o + renum(inner) + c; })
+          .replace(/(<(?:\w+:)?definedName\b[^>]*>)([\s\S]*?)(<\/(?:\w+:)?definedName>)/g, function (a, o, inner, c) { return o + renum(inner) + c; });
+      }
+      wb = renumXml(wb);
+      Object.keys(texts).forEach(function (p) { var nt = renumXml(texts[p]); if (nt !== texts[p]) zip.file(p, nt); });
+      // remove the parts, their relationships and content types
+      var relsXml = await zip.file('xl/_rels/workbook.xml.rels').async('string');
+      relsXml = relsXml.replace(/<Relationship\b[^>]*>/g, function (tag) { return dropIds[attr(tag, 'Id')] ? '' : tag; });
+      zip.file('xl/_rels/workbook.xml.rels', relsXml);
+      var ctXml = await zip.file('[Content_Types].xml').async('string');
+      drop.forEach(function (l) {
+        zip.remove(l.part); zip.remove(relsPath(l.part));
+        ctXml = ctXml.replace(new RegExp('<Override\\b[^>]*PartName="/' + l.part.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&') + '"[^>]*/>'), '');
+      });
+      zip.file('[Content_Types].xml', ctXml);
+    }
+    zip.file('xl/workbook.xml', wb);
+    var c = r.counts();
+    if (c.cells && zip.file('xl/calcChain.xml')) {
+      zip.remove('xl/calcChain.xml');
+      var rx = await zip.file('xl/_rels/workbook.xml.rels').async('string');
+      zip.file('xl/_rels/workbook.xml.rels', rx.replace(/<Relationship\b[^>]*calcChain[^>]*>/g, ''));
+      var cx = await zip.file('[Content_Types].xml').async('string');
+      zip.file('[Content_Types].xml', cx.replace(/<Override\b[^>]*calcChain\.xml"[^>]*\/>/g, ''));
+    }
+    var mime = /\.xlsm$/i.test(b.name) ? 'application/vnd.ms-excel.sheet.macroEnabled.12' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    var blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: mime });
+    return { blob: blob, counts: c, dropped: drop, kept: keep, still: r.still };
+  }
+
+  async function addFiles(list) {
+    var arr = Array.prototype.slice.call(list);
+    progress.classList.add('active');
+    for (var i = 0; i < arr.length && books.length < MAX_FILES; i++) {
+      var f = arr[i]; progressText.textContent = 'Reading ' + f.name + '…';
+      if (!/\.(xlsx|xlsm|xltx|xltm)$/i.test(f.name)) { books.push({ name: f.name, error: /\.xls$/i.test(f.name) ? 'Old .xls format: open it in Excel and save as .xlsx first.' : 'Not an Excel workbook.' }); continue; }
+      if (f.size > MAX_FILE) { books.push({ name: f.name, error: 'Over 200 MB.' }); continue; }
+      try { books.push(await load(f)); }
+      catch (err) { books.push({ name: f.name, error: (err && err.message ? err.message : String(err)) + (/encrypt|End of data|signature|Corrupted/i.test(String(err && err.message)) ? ' Password-protected workbooks are encrypted and need the password removed first.' : '') }); }
+    }
+    progress.classList.remove('active'); progressText.textContent = '';
+    renderBooks();
+  }
+
+  document.getElementById('cleanBtn').addEventListener('click', async function () {
+    var ok = books.filter(function (b) { return !b.error && b.links.length; });
+    if (!ok.length) { alert(books.length ? 'None of these files has links to other workbooks.' : 'Add at least one .xlsx or .xlsm file first.'); return; }
+    var opt = { cells: document.getElementById('optCells').checked, names: document.getElementById('optNames').checked, rules: document.getElementById('optRules').checked, unused: true };
+    var btn = this; btn.disabled = true; progress.classList.add('active'); resultArea.innerHTML = '';
+    var outs = [];
+    for (var i = 0; i < ok.length; i++) {
+      var b = ok[i]; progressText.textContent = 'Cleaning ' + b.name + '…';
+      await new Promise(function (r) { setTimeout(r, 0); });
+      try {
+        var o = await buildOutput(b, opt), name = b.name.replace(/(\.[^.]+)$/, '-nolinks$1'), k = 2;
+        while (outs.some(function (x) { return x.name === name; })) name = b.name.replace(/(\.[^.]+)$/, '-nolinks-' + (k++) + '$1');
+        outs.push({ name: name, blob: o.blob });
+        var c = o.counts, done = [];
+        if (c.cells) done.push(c.cells + ' cell formula(s) turned into their last values');
+        if (c.names) done.push(c.names + ' name(s) removed');
+        if (c.dv) done.push(c.dv + ' data validation rule(s) removed');
+        if (c.cf) done.push(c.cf + ' conditional formatting rule(s) removed');
+        var left = o.kept.length ? '<div style="font-size:0.84rem; color:#8a5a00; margin-top:6px;">Still linked: ' + o.kept.map(function (l) {
+          var where = Object.keys(LABELS).filter(function (key) { return l.uses[key].length && (key === 'charts' || key === 'shapes' || key === 'controls' || key === 'tables' || (key === 'cells' && !opt.cells) || (key === 'names' && !opt.names) || ((key === 'dv' || key === 'cf') && !opt.rules)); }).map(function (key) { return LABELS[key]; });
+          return esc(base(l.target.replace(/\\/g, '/'))) + (where.length ? ' (used by ' + esc(where.join(', ')) + ')' : '');
+        }).join('; ') + '.' + (o.kept.some(function (l) { return l.uses.charts.length || l.uses.shapes.length || l.uses.controls.length || l.uses.tables.length; }) ? ' Charts, text boxes, form controls and table columns have to be repointed in Excel (see below). Then run the file through again.' : ' Tick the matching option above and run it again to remove them.') + '</div>' : '<div style="font-size:0.84rem; color:#2c3540; margin-top:6px;">No links to other workbooks remain. Edit Links will be empty and the update-links prompt won\'t appear.</div>';
+        resultArea.insertAdjacentHTML('beforeend', '<div class="file-row ready" style="flex-wrap:wrap;"><span class="fname" style="overflow-wrap:anywhere;">' + esc(name) + '</span><span class="fsize">' + esc(o.dropped.length + ' of ' + b.links.length + ' link(s) removed' + (done.length ? ' · ' + done.join(' · ') : '')) + '</span><a class="btn btn-outline" style="padding:6px 12px;font-size:0.75rem;" href="' + URL.createObjectURL(o.blob) + '" download="' + esc(name) + '">Download</a>' + left + '</div>');
+      } catch (err) {
+        resultArea.insertAdjacentHTML('beforeend', '<p class="result-empty">' + esc(b.name) + ': ' + esc(err && err.message ? err.message : String(err)) + '</p>');
+      }
+    }
+    if (outs.length > 1) {
+      var all = new JSZip(); outs.forEach(function (o) { all.file(o.name, o.blob); });
+      var zb = await all.generateAsync({ type: 'blob' });
+      resultArea.insertAdjacentHTML('afterbegin', '<div class="toolbar" style="margin-bottom:10px;"><a class="btn btn-amber" href="' + URL.createObjectURL(zb) + '" download="workbooks-without-links.zip">Download all (ZIP)</a></div>');
+    }
+    progressText.textContent = 'Done.'; progress.classList.remove('active'); btn.disabled = false;
+  });
+  document.getElementById('clearBtn').addEventListener('click', function () { books = []; renderBooks(); resultArea.innerHTML = '<p class="result-empty">// Cleaned files will appear here</p>'; });
+
+  dropzone.addEventListener('click', function () { fileInput.click(); });
+  dropzone.addEventListener('dragover', function (e) { e.preventDefault(); dropzone.classList.add('drag'); });
+  dropzone.addEventListener('dragleave', function () { dropzone.classList.remove('drag'); });
+  dropzone.addEventListener('drop', function (e) { e.preventDefault(); dropzone.classList.remove('drag'); addFiles(e.dataTransfer.files); });
+  fileInput.addEventListener('change', function () { addFiles(fileInput.files); fileInput.value = ''; });
+});
+</script>
+
+</body>
+</html>

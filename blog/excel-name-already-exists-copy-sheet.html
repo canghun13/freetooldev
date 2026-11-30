@@ -62,7 +62,7 @@
   <ul>
     <li><strong>Names that point at nothing.</strong> Delete a sheet, and every name that referred to it becomes <code>#REF!</code>. Excel doesn't remove them. They stay in the list and travel with every copy.</li>
     <li><strong>Hidden names.</strong> Add-ins, financial data plug-ins and older file conversions create names marked hidden. The <code>__123Graph_…</code> names in the message above are leftovers from Lotus 1-2-3 charts, for instance. Hidden names don't appear in Name Manager at all, which is why the message seems to come from nowhere.</li>
-    <li><strong>Names that point at other workbooks.</strong> Copying a sheet from <code>Q1.xlsx</code> into <code>Q2.xlsx</code> can leave names that refer to <code>[Q1.xlsx]</code>, or to a file on a drive that no longer exists. These also cause the "This workbook contains links to external sources" prompt.</li>
+    <li><strong>Names that point at other workbooks.</strong> Copying a sheet from <code>Q1.xlsx</code> into <code>Q2.xlsx</code> can leave names that refer to <code>[Q1.xlsx]</code>, or to a file on a drive that no longer exists. These also cause the "This workbook contains links to external sources" prompt, and the <a href="/tools/excel-external-links-finder.html">external links finder</a> shows every place such a link hides.</li>
     <li><strong>Copies of copies.</strong> Each time a sheet is copied between two cluttered workbooks, both workbooks' leftovers merge. Deleting the copied sheet afterwards doesn't remove the names it brought. Over years, one template can collect thousands.</li>
   </ul>
   <p>None of these show up as a problem until you copy a sheet. Then every one of them that exists in both files turns into a separate question.</p>
@@ -110,6 +110,7 @@ End Sub</code></pre>
           <a href="/tools/csv-tsv-converter.html">CSV ↔ TSV Converter</a>
           <a href="/tools/excel-name-conflict-fixer.html">Excel Name Conflict Fixer</a>
           <a href="/tools/excel-style-cleaner.html">Excel Style Cleaner</a>
+          <a href="/tools/excel-external-links-finder.html">Excel External Links Finder</a>
           <a href="/tools/json-validator.html">Bulk JSON Validator &amp; Formatter</a>
           <a href="/tools/image-batch.html">Bulk Image Tool</a>
           <a href="/tools/svg-optimizer.html">Bulk SVG Optimizer</a>

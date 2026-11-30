@@ -115,6 +115,7 @@
           <a href="/tools/csv-tsv-converter.html">CSV ↔ TSV Converter</a>
           <a href="/tools/excel-name-conflict-fixer.html">Excel Name Conflict Fixer</a>
           <a href="/tools/excel-style-cleaner.html">Excel Style Cleaner</a>
+          <a href="/tools/excel-external-links-finder.html">Excel External Links Finder</a>
           <a href="/tools/json-validator.html">Bulk JSON Validator &amp; Formatter</a>
           <a href="/tools/image-batch.html">Bulk Image Tool</a>
           <a href="/tools/svg-optimizer.html">Bulk SVG Optimizer</a>
@@ -378,7 +379,7 @@ document.addEventListener('DOMContentLoaded', function () {
         } catch (e) { }
       }
       var extl = Object.keys(parts).filter(function (p) { return /^xl\/externalLinks\/externalLink\d+\.xml$/.test(p); });
-      if (extl.length) res.findings.push({ bytes: extl.reduce(function (s, p) { return s + parts[p].size; }, 0), html: '<strong>' + extl.length + ' link(s) to other workbooks</strong> are stored, with a cached copy of the values they pull in. If Break Links can\'t remove them, they usually sit in defined names, data validation, conditional formatting or charts. See the <a href="/tools/excel-name-conflict-fixer.html">Excel name conflict fixer</a> for links hiding in names.' });
+      if (extl.length) res.findings.push({ bytes: extl.reduce(function (s, p) { return s + parts[p].size; }, 0), html: '<strong>' + extl.length + ' link(s) to other workbooks</strong> are stored, with a cached copy of the values they pull in. If Break Links can\'t remove them, they usually sit in defined names, data validation, conditional formatting or charts. The <a href="/tools/excel-external-links-finder.html">Excel external links finder</a> shows where each one is used and removes them.' });
     }
 
     // Image resolution and cropping, from every picture placement we can see
