@@ -9,12 +9,14 @@
 <meta property="og:url" content="https://freetooldev.com/tools/og-image-generator.html">
 <meta property="og:title" content="Bulk OG Image Generator — Social Cards for Every Blog Post | FreeToolDev">
 <meta property="og:description" content="Paste a list of titles and generate a unique 1200x630 social share image for every one at once — no design tool, no per-image editing. Free, download as a ZIP.">
-<meta property="og:image" content="https://freetooldev.com/assets/img/og-image.png">
+<meta property="og:image" content="https://freetooldev.com/assets/img/og/og-image-generator.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:site_name" content="FreeToolDev">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Bulk OG Image Generator — Social Cards for Every Blog Post | FreeToolDev">
 <meta name="twitter:description" content="Paste a list of titles and generate a unique 1200x630 social share image for every one at once — no design tool, no per-image editing. Free, download as a ZIP.">
-<meta name="twitter:image" content="https://freetooldev.com/assets/img/og-image.png">
+<meta name="twitter:image" content="https://freetooldev.com/assets/img/og/og-image-generator.png">
 <link rel="canonical" href="https://freetooldev.com/tools/og-image-generator.html">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
@@ -31,6 +33,56 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-6PV8P7CQ31');
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "SoftwareApplication",
+ "name": "Bulk OG Image Generator",
+ "description": "Paste a list of titles and generate a unique 1200x630 social share image for every one at once — no design tool, no per-image editing. Free, download as a ZIP.",
+ "url": "https://freetooldev.com/tools/og-image-generator.html",
+ "image": "https://freetooldev.com/assets/img/og/og-image-generator.png",
+ "applicationCategory": "DesignApplication",
+ "operatingSystem": "Any (runs in a web browser)",
+ "browserRequirements": "Requires JavaScript",
+ "isAccessibleForFree": true,
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "FreeToolDev",
+  "url": "https://freetooldev.com/"
+ }
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "Home",
+   "item": "https://freetooldev.com/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "Tools",
+   "item": "https://freetooldev.com/tools/index.html"
+  },
+  {
+   "@type": "ListItem",
+   "position": 3,
+   "name": "Bulk OG Image Generator",
+   "item": "https://freetooldev.com/tools/og-image-generator.html"
+  }
+ ]
+}
 </script>
 </head>
 <body>
@@ -155,7 +207,7 @@ Humans.txt Generator | Free Tool"></textarea>
           <a href="/tools/og-image-generator.html">Bulk OG Image Generator</a>
           <a href="/tools/ip-dns-ssl.html">IP / DNS / SSL Lookup</a>
           <a href="/tools/site-crawler.html">Site Crawler &amp; Audit</a>
-          <a href="/tools/jwt-decoder.html">JWT Decoder (Batch)</a>
+          <a href="/tools/jwt-decoder.html">JWT Decoder</a>
           <a href="/tools/qr-batch.html">Bulk QR Code Generator</a>
           <a href="/tools/barcode-batch.html">Bulk Barcode Generator</a>
           <a href="/tools/code-128-bulk-generator.html">Bulk Code 128 Generator</a>
@@ -253,7 +305,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function slugify(text) {
-    return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'og-image';
+    return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60).replace(/^-+|-+$/g, '');
   }
 
   document.getElementById('genBtn').addEventListener('click', function () {
@@ -281,7 +333,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
         var canvas = renderCard(title, subtitle, siteName, styleKey);
         var dataUrl = canvas.toDataURL('image/png');
-        var filename = slugify(title) + '.png';
+        var base = slugify(title) || ('og-image-' + (idx + 1)), name = base, n = 2;
+        while (lastResults.some(function (r) { return r.name === name + '.png'; })) name = base + '-' + (n++);
+        var filename = name + '.png';
         lastResults.push({ name: filename, dataUrl: dataUrl });
 
         var cell = document.createElement('div');

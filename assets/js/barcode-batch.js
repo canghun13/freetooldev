@@ -10,6 +10,16 @@ document.addEventListener('DOMContentLoaded', function () {
   var progressText = document.getElementById('progressText');
   var generateBtn = document.getElementById('generateBtn');
   var lastResults = [];
+  var FORMAT_NAMES = { EAN13: 'EAN-13', UPC: 'UPC-A', CODE128: 'Code 128', CODE128A: 'Code 128 A', CODE128B: 'Code 128 B', CODE128C: 'Code 128 C' };
+  function formatName(f) { return FORMAT_NAMES[f] || f; }
+  var lastFormat = null;
+  // Results describe the format they were made with; when the format changes, say so instead of leaving a stale message.
+  document.getElementById('format').addEventListener('change', function () {
+    if (lastFormat === null || resultsPanel.style.display === 'none') return;
+    var now = this.value;
+    if (now === lastFormat) return;
+    if (errorList.innerHTML) errorList.innerHTML = '<p style="margin:0; color:#5a6472;">Format changed to ' + esc(formatName(now)) + '. Press Generate again to check the list against it. The barcodes below are still ' + esc(formatName(lastFormat)) + '.</p>';
+  });
 
   // Import a CSV / TSV / TXT file: first column = code, second column (optional) = name.
   var importInput = document.getElementById('importFile');
@@ -63,8 +73,9 @@ document.addEventListener('DOMContentLoaded', function () {
   var pdfStatus = document.getElementById('pdfStatus');
 
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  // ASCII-only file name part; '' when nothing usable is left (e.g. a Korean or other non-Latin label).
   function slugify(s) {
-    return String(s).replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 40).replace(/^-+|-+$/g, '') || 'barcode';
+    return String(s).replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 40).replace(/^-+|-+$/g, '');
   }
 
   function checkDigit(body) {
@@ -142,6 +153,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     var format = document.getElementById('format').value;
+    lastFormat = format;
     var showText = document.getElementById('showText').value === 'true';
     var checkMode = document.getElementById('checkMode').value;
     var output = document.getElementById('output').value;
@@ -199,7 +211,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
       }
 
-      var base = label ? slugify(label) : slugify(code);
+      var base = (label && slugify(label)) || slugify(code) || ('barcode-' + (lastResults.length + 1));
       var name = base, n = 2;
       while (usedNames[name]) { name = base + '-' + n; n++; }
       usedNames[name] = true;
@@ -228,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function () {
     progressText.textContent = lastResults.length + ' barcode(s) generated' + (errors.length ? ', ' + errors.length + ' skipped.' : '.') +
       (lastResults.length > MAX_PREVIEWS ? ' Showing the first ' + MAX_PREVIEWS + ' previews — all ' + lastResults.length + ' are in the ZIP and the PDF sheet.' : '');
     if (errors.length) {
-      errorList.innerHTML = '<strong>Skipped ' + errors.length + ' (not valid for ' + ({ EAN13: 'EAN-13', UPC: 'UPC-A', CODE128: 'Code 128', CODE128A: 'Code 128 A', CODE128B: 'Code 128 B', CODE128C: 'Code 128 C' }[format] || esc(format)) + '):</strong><ul style="margin:8px 0 0; padding-left:20px; color:#2c3540;">' +
+      errorList.innerHTML = '<strong>Skipped ' + errors.length + ' (not valid for ' + esc(formatName(format)) + '):</strong><ul style="margin:8px 0 0; padding-left:20px; color:#2c3540;">' +
         errors.map(function (er) { return '<li style="margin-bottom:4px;"><code>' + esc(er.code) + '</code> — ' + esc(er.reason) + '</li>'; }).join('') + '</ul>';
     }
     if (lastResults.length) downloadZipBtn.style.display = 'inline-flex';

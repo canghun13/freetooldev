@@ -9,12 +9,14 @@
 <meta property="og:url" content="https://freetooldev.com/tools/excel-style-cleaner.html">
 <meta property="og:title" content="Excel Too Many Different Cell Formats Fix: Remove Unused Styles, No Macros | FreeToolDev">
 <meta property="og:description" content="Fix Too many different cell formats in Excel: remove unused cell styles (Normal 2, Comma 3) and unused formats from .xlsx files in your browser. No add-in, no macros, no upload.">
-<meta property="og:image" content="https://freetooldev.com/assets/img/og-image.png">
+<meta property="og:image" content="https://freetooldev.com/assets/img/og/excel-style-cleaner.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:site_name" content="FreeToolDev">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Excel Too Many Different Cell Formats Fix: Remove Unused Styles, No Macros | FreeToolDev">
 <meta name="twitter:description" content="Fix Too many different cell formats in Excel: remove unused cell styles (Normal 2, Comma 3) and unused formats from .xlsx files in your browser. No add-in, no macros, no upload.">
-<meta name="twitter:image" content="https://freetooldev.com/assets/img/og-image.png">
+<meta name="twitter:image" content="https://freetooldev.com/assets/img/og/excel-style-cleaner.png">
 <link rel="canonical" href="https://freetooldev.com/tools/excel-style-cleaner.html">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
@@ -32,6 +34,57 @@
   gtag('config', 'G-6PV8P7CQ31');
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="/assets/js/office-open.js?v=20261204"></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "SoftwareApplication",
+ "name": "Excel Style Cleaner",
+ "description": "Fix Too many different cell formats in Excel: remove unused cell styles (Normal 2, Comma 3) and unused formats from .xlsx files in your browser. No add-in, no macros, no upload.",
+ "url": "https://freetooldev.com/tools/excel-style-cleaner.html",
+ "image": "https://freetooldev.com/assets/img/og/excel-style-cleaner.png",
+ "applicationCategory": "BusinessApplication",
+ "operatingSystem": "Any (runs in a web browser)",
+ "browserRequirements": "Requires JavaScript",
+ "isAccessibleForFree": true,
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "FreeToolDev",
+  "url": "https://freetooldev.com/"
+ }
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "Home",
+   "item": "https://freetooldev.com/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "Tools",
+   "item": "https://freetooldev.com/tools/index.html"
+  },
+  {
+   "@type": "ListItem",
+   "position": 3,
+   "name": "Excel Style Cleaner",
+   "item": "https://freetooldev.com/tools/excel-style-cleaner.html"
+  }
+ ]
+}
+</script>
 </head>
 <body>
 
@@ -149,7 +202,7 @@
           <a href="/tools/package-json-version-checker.html">Bulk package.json Version Checker</a>
           <a href="/tools/ip-dns-ssl.html">IP / DNS / SSL Lookup</a>
           <a href="/tools/site-crawler.html">Site Crawler &amp; Audit</a>
-          <a href="/tools/jwt-decoder.html">JWT Decoder (Batch)</a>
+          <a href="/tools/jwt-decoder.html">JWT Decoder</a>
           <a href="/tools/qr-batch.html">Bulk QR Code Generator</a>
           <a href="/tools/barcode-batch.html">Bulk Barcode Generator</a>
           <a href="/tools/code-128-bulk-generator.html">Bulk Code 128 Generator</a>
@@ -205,7 +258,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var CELL_S = /(<(?:\w+:)?c\b[^>]*?\ss=")(\d+)(")/g, ROW_S = /(<(?:\w+:)?row\b[^>]*?\ss=")(\d+)(")/g, COL_S = /(<(?:\w+:)?col\b[^>]*?\sstyle=")(\d+)(")/g;
 
   async function load(file) {
-    var zip = await JSZip.loadAsync(file);
+    var zip = await OfficeFile.open(file, 'xlsx');
     if (!zip.file('xl/styles.xml')) throw new Error('No styles part found. Is this an .xlsx or .xlsm workbook? Old .xls files need to be saved as .xlsx first.');
     var styles = await zip.file('xl/styles.xml').async('string');
     var sheets = Object.keys(zip.files).filter(function (p) { return SHEET_RE.test(p); });
@@ -321,10 +374,10 @@ document.addEventListener('DOMContentLoaded', function () {
       var f = arr[i];
       if (books.length >= MAX_FILES) break;
       progressText.textContent = 'Reading ' + f.name + '…';
-      if (!/\.(xlsx|xlsm|xltx|xltm)$/i.test(f.name)) { books.push({ name: f.name, error: /\.xls$/i.test(f.name) ? 'Old .xls format: open it in Excel and save as .xlsx first.' : 'Not an Excel workbook.' }); continue; }
+      if (!/\.(xlsx|xlsm|xltx|xltm)$/i.test(f.name)) { books.push({ name: f.name, error: /\.xls$/i.test(f.name) ? OfficeFile.oldFormatMessage('xlsx', f.name) : 'Not an Excel workbook (.xlsx or .xlsm).' }); continue; }
       if (f.size > MAX_FILE) { books.push({ name: f.name, error: 'Over 200 MB.' }); continue; }
       try { books.push(await load(f)); }
-      catch (err) { books.push({ name: f.name, error: (err && err.message ? err.message : String(err)) + (/encrypt|End of data|signature|Corrupted/i.test(String(err && err.message)) ? ' Password-protected workbooks are encrypted and need the password removed first.' : '') }); }
+      catch (err) { books.push({ name: f.name, error: err && err.message ? err.message : String(err) }); }
     }
     progress.classList.remove('active'); progressText.textContent = '';
     renderBooks();

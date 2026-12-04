@@ -1,6 +1,8 @@
 # FreeToolDev — 프로젝트 인수인계 문서
 
-마지막 업데이트: 2026-11-30 (**주간 데이터 세션 — 신규 툴 1(`tools/excel-external-links-finder.html`, Excel 클러스터 4번째), 보강 0.** **Bing이 6주 만에 신규 페이지를 집기 시작**: code-128-bulk-generator 3노출/5.67위, excel-name-already-exists 3, excel-name-conflict-fixer 2, inline-svg-wrong-gradient 2 — 신규 발행 가치가 돌아옴. **Bing 클릭 140→160, 노출 6556→6979**(바코드 63→74, RSS 933→1133/53→59/4.25위, PDF 글 365→445/15→16). **GA4 chatgpt.com/ai-assistant 68세션 > bing 67세션 — 처음으로 최대 유입원.** Google: 11/23주 클릭 2/노출 13(7주 만의 클릭), 커버리지 11/27 기준 크롤링됨-미색인 5→6(barcode-batch는 목록에서 빠짐, json-validator-no-upload·robots-txt-mistakes·sitemap-index-files 추가), 발견됨-미색인 21→24(11/18 신규 2개 진입). RSS 제목 변경 1주차: `free rss feed generator` 2.73→2.53위(유지), `rss feed generator` 클릭 4→8 → 유지. 전체 98파일, 툴 36개.)
+마지막 업데이트: 2026-12-04 (**사용자 QA·SEO 점검 반영 — 버그 3, UX 2, SEO 3.** JWT payload 유효 JSON, 이미지 배치 깨진 파일 처리, QR·바코드·OG 생성기 비ASCII 파일명 대체 이름, Office 4개 툴 구형/암호/손상 파일 안내(`assets/js/office-open.js`), 바코드 형식 변경 시 문구, **전 툴 36개 JSON-LD(SoftwareApplication + BreadcrumbList) + 툴별 OG 이미지(`assets/img/og/<slug>.png`)**, Excel 이름·SVG·JWT 제목/H1 키워드. 전체 98파일.)
+
+[이전] 2026-11-30 (**주간 데이터 세션 — 신규 툴 1(`tools/excel-external-links-finder.html`, Excel 클러스터 4번째), 보강 0.** **Bing이 6주 만에 신규 페이지를 집기 시작**: code-128-bulk-generator 3노출/5.67위, excel-name-already-exists 3, excel-name-conflict-fixer 2, inline-svg-wrong-gradient 2 — 신규 발행 가치가 돌아옴. **Bing 클릭 140→160, 노출 6556→6979**(바코드 63→74, RSS 933→1133/53→59/4.25위, PDF 글 365→445/15→16). **GA4 chatgpt.com/ai-assistant 68세션 > bing 67세션 — 처음으로 최대 유입원.** Google: 11/23주 클릭 2/노출 13(7주 만의 클릭), 커버리지 11/27 기준 크롤링됨-미색인 5→6(barcode-batch는 목록에서 빠짐, json-validator-no-upload·robots-txt-mistakes·sitemap-index-files 추가), 발견됨-미색인 21→24(11/18 신규 2개 진입). RSS 제목 변경 1주차: `free rss feed generator` 2.73→2.53위(유지), `rss feed generator` 클릭 4→8 → 유지. 전체 98파일, 툴 36개.)
 
 [이전] 2026-11-23 (**주간 데이터 세션 — 보강 1건(RSS 제목·H1 "Free RSS Feed Generator & Maker — No Signup" + 남의 사이트 피드 찾는 FAQ), 신규 0.** Google 6주째 사실상 0(11/16주 노출 4). **크롤링됨-미색인 3→5: `tools/barcode-batch.html`(Bing 최대 페이지)과 `blog/rss-for-automation.html`도 Google 색인에서 빠짐**, 발견됨-미색인 21 그대로(11/18 신규 2개는 아직 목록 밖). **Bing 클릭 121→140, 노출 6103→6556**: RSS 641→933/43→53/4.38위, PDF 글 298→365/10→15, 바코드 4820/63(정체). 신규 페이지 Bing 등장 5주째 0/11. **GA4 chatgpt.com 14→23명, 30→59세션**(bing 72세션에 근접). 사용자 답변 대기 3건(Google 확인 5가지·IndexNow·RSS Fetch 실동작). 전체 97파일.)
 
@@ -283,6 +285,21 @@
 | 2026-07-18 | 4 (+1) | 1149 (+32%) | 22개 |
 | 2026-07-20 | 4 (변화없음) | 1111 (-3%, GSC 처리지연 감안 시 사실상 flat) | 22개 |
 | 2026-07-27 | 5 (+1) | 1649 (+48%) | 35개 |
+
+**2026-12-04 세션 — 사용자 QA·SEO 점검 결과 수정**:
+
+- **버그**
+  1. `tools/jwt-decoder.html`: Payload 박스가 `"iat": 1700000000  →  2023-…` 식으로 줄마다 주석을 붙여 쉼표가 빠진 무효 JSON이었음 → `JSON.stringify(payload, null, 2)`로 바꾸고, iat/nbf/exp 사람이 읽는 시각은 박스 아래 별도 줄(UTC)로 표시.
+  2. `tools/image-batch.html`: `reader.onerror`/`onabort`, `img.onerror`, `toBlob` null, 예외를 모두 실패로 처리하는 `processImage`(항상 settle), 루프 `try/finally`로 버튼 잠금 해제. 실패 파일은 목록에 빨간 줄로 사유 표시하고 다음 파일 계속, 결과 ZIP에는 성공만(같은 이름 `-2` 처리). 파일명 HTML 이스케이프.
+  3. 비ASCII 파일명: `qr-batch`(→ `qr-N.png`), `assets/js/barcode-batch.js`(라벨 슬러그가 비면 코드 → `barcode-N`), `og-image-generator`(→ `og-image-N.png`, 중복도 `-2`). 슬러그는 ASCII만 유지(ZIP 호환), 앞뒤 하이픈 제거 후 비면 대체 이름.
+- **UX**
+  4. 신규 공용 `assets/js/office-open.js`(`OfficeFile.open(file, kind)` / `oldFormatMessage`): 파일 앞 바이트로 판별 — `D0 CF 11 E0`(OLE = 구형 .ppt/.xls/.doc **또는 암호로 보호된 최신 파일**) / `PK` 아님(이름만 바꾼 파일) / JSZip 실패(손상) → 각각 Save As 안내. powerpoint-size-analyzer(구형 확장자도 받아서 파일별 안내), excel-name-conflict-fixer, excel-style-cleaner, excel-external-links-finder 적용.
+  5. 바코드 스킵 문구는 이미 형식명을 따르고 있었음(10/26부터, 재현 확인). QA가 본 건 **형식을 바꾼 뒤 다시 Generate하기 전까지 이전 문구가 남는 것**으로 판단 → 형식 변경 시 "Format changed to EAN-13. Press Generate again … still Code 128 C" 로 교체. 공용 JS 캐시 때문에 `barcode-batch.js?v=20261204`, `office-open.js?v=20261204` 쿼리 추가(**공용 JS를 고치면 버전 쿼리도 올릴 것**).
+- **SEO**
+  6. **툴 36개 전부 `</head>` 앞에 JSON-LD 2개**: SoftwareApplication(name=툴 카드 이름, description=meta, url=canonical, image=툴별 OG, applicationCategory: excel/pdf/powerpoint/바코드/QR=BusinessApplication, image/svg/og=DesignApplication, 나머지 DeveloperApplication, operatingSystem "Any (runs in a web browser)", offers 0 USD, isAccessibleForFree) + BreadcrumbList(Home → Tools → 툴). tools/index는 BreadcrumbList만. **aggregateRating은 넣지 않음**(실제 평점 없이 넣으면 구조화 데이터 스팸) → Google 별점 리치 결과는 안 나오지만 유효한 마크업. 블로그·홈은 이번 범위 밖.
+     **툴별 OG 이미지 36장** `assets/img/og/<slug>.png`(1200×630, 기존 og-image.png와 같은 네이비 격자·앰버 코너·로고, JetBrains Mono 툴 이름 + Inter 설명 + 카테고리 태그, 합계 1.6MB). 생성 스크립트는 tools/index.html 카드(h3·p·tag)를 읽어 만듦 — **툴 이름/카드 문구를 바꾸면 OG 이미지도 다시 생성**(폰트: npm `@fontsource/jetbrains-mono` woff를 PIL로, Inter는 시스템 폰트). og:image:width/height 추가. 블로그·홈은 기존 og-image.png 유지.
+  7. 제목/H1: excel-name-conflict-fixer → title `Excel Name Already Exists Fix — Name Conflict Fixer, No Macros`, H1 `Excel Name Already Exists? Name Conflict Fixer`, description 214→155자. svg-id-collision-checker → title `SVG Shows the Wrong Gradient? Bulk SVG ID Collision Checker`, H1 `Inline SVG Shows the Wrong Gradient? SVG ID Collision Checker`. jwt-decoder → H1 `JWT Decoder: Decode Multiple Tokens at Once`, 카드·푸터(98파일)·llms의 `JWT Decoder (Batch)` → `JWT Decoder`.
+- 검증: Playwright로 JWT(payload JSON.parse 통과, 한글·배열·중첩 포함), 이미지(정상2+깨진1 → 2 성공·1 실패·버튼 복구·ZIP 버튼), QR(한글 4줄 → qr-1/qr-2/example-com-a/qr-4), OG(한글 → og-image-1/2), Office 4개(OLE·가짜·손상 파일 문구), 바코드 형식 변경, JSON-LD 전부 json.loads 통과, 375px 가로 스크롤 0, 사이트 검증 스위트 통과. sitemap 툴 페이지 lastmod 12/04.
 
 **2026-11-30 세션 — 데이터 재확인 및 조치 사항**:
 
@@ -1087,6 +1104,7 @@
 52. **(신규, 2026-11-09) Google 지표는 3개월 합계가 아니라 주간 추이로 먼저 볼 것 — 합계는 붕괴를 4주 이상 숨긴다.** 10/12부터 노출이 일 50 → 0이 됐는데 3개월 창 합계는 5867 → 5335 → 5009로 "완만한 하락"처럼 보였고, 10/26·11/02 두 세션이 "보합"으로 기록했다. `tools/g2.py` 끝에 주간(월요일 시작) 클릭/노출 출력을 추가했으니 **매주 그 줄을 첫 줄로 읽고**, 2주 연속 50% 이상 빠지면 원인 점검(직접 조치·URL 검사·크롤링 통계는 사용자 확인)부터 할 것. Bing·GA4 소스별 숫자도 같은 원칙(창 합계 말고 직전 창 대비).
 53. **(신규, 2026-11-23) 사용자가 맡겠다고 한 일은 보고서에서 반복 요청하지 말고, 답을 기다리며 작업을 멈추지도 말 것.** Google 원인 확인은 사용자 몫이다. 주간 보고에는 데이터 변화만 적고, 할 수 있는 작업은 그냥 진행한다.
 54. **(신규, 2026-11-30) XML 문자열 수술에서 `<tag ...>…</tag>` 패턴은 반드시 자기 닫힘을 배제할 것: `<tag\b[^>]*?(?<!\/)>`.** 셀(`<c r="A1"/>`), 공유 수식 자식(`<f t="shared" si="0"/>`), `<cfRule .../>`는 흔하고, 배제하지 않으면 `[^>]*`가 `/`를 먹고 다음 요소까지 삼켜 데이터를 지운다. 테스트 파일에 자기 닫힘 요소를 반드시 섞을 것.
+55. **(신규, 2026-12-04) 공용 JS(`assets/js/*.js`)를 고치면 그 스크립트를 쓰는 페이지의 `?v=YYYYMMDD` 쿼리를 올리고, 툴 이름·카드 문구를 바꾸면 툴별 OG 이미지와 JSON-LD name도 같이 갱신할 것.** 구조화 데이터에 실제 근거 없는 평점(aggregateRating/review)은 넣지 않는다.
 
 ---
 
