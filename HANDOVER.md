@@ -1,6 +1,8 @@
 # FreeToolDev — 프로젝트 인수인계 문서
 
-마지막 업데이트: 2026-12-04 (**사용자 QA·SEO 점검 반영 — 버그 3, UX 2, SEO 3.** JWT payload 유효 JSON, 이미지 배치 깨진 파일 처리, QR·바코드·OG 생성기 비ASCII 파일명 대체 이름, Office 4개 툴 구형/암호/손상 파일 안내(`assets/js/office-open.js`), 바코드 형식 변경 시 문구, **전 툴 36개 JSON-LD(SoftwareApplication + BreadcrumbList) + 툴별 OG 이미지(`assets/img/og/<slug>.png`)**, Excel 이름·SVG·JWT 제목/H1 키워드. 전체 98파일.)
+마지막 업데이트: 2026-12-07 (**주간 데이터 세션 — 바코드 보강 1건 + 회귀 버그 1건 수정, 신규 0.** ⚠️ **바코드 두 페이지의 "Print sheet" 버튼이 11/02(954c589) 리팩터링 때 핸들러가 지워져 5주간 아무 동작도 안 했음** → 복구. 신규 쿼리 `bulk vertical code 128 generator`(클릭) → **세로(90°/270°) 바코드 옵션**을 PNG·SVG·ZIP·인쇄 시트·PDF 시트 전부에 추가(PDF는 변환 행렬로 벡터 그대로 회전, pyzbar로 회전 PDF 판독 확인). **Bing 클릭 160→175, 노출 6979→7196**: Code 128 페이지 3→**52노출/4클릭**/8.19위(본격 진입), 바코드 74→81, RSS 59→63. GA4 chatgpt 82세션 > bing 61세션(격차 확대), 조회 1위 Code 128 페이지 81. Google 11/30주 0/3, 크롤링됨-미색인 6→8(+csv-vs-tsv, svg-export-bloat). 전체 98파일.)
+
+[이전] 2026-12-04 (**사용자 QA·SEO 점검 반영 — 버그 3, UX 2, SEO 3.** JWT payload 유효 JSON, 이미지 배치 깨진 파일 처리, QR·바코드·OG 생성기 비ASCII 파일명 대체 이름, Office 4개 툴 구형/암호/손상 파일 안내(`assets/js/office-open.js`), 바코드 형식 변경 시 문구, **전 툴 36개 JSON-LD(SoftwareApplication + BreadcrumbList) + 툴별 OG 이미지(`assets/img/og/<slug>.png`)**, Excel 이름·SVG·JWT 제목/H1 키워드. 전체 98파일.)
 
 [이전] 2026-11-30 (**주간 데이터 세션 — 신규 툴 1(`tools/excel-external-links-finder.html`, Excel 클러스터 4번째), 보강 0.** **Bing이 6주 만에 신규 페이지를 집기 시작**: code-128-bulk-generator 3노출/5.67위, excel-name-already-exists 3, excel-name-conflict-fixer 2, inline-svg-wrong-gradient 2 — 신규 발행 가치가 돌아옴. **Bing 클릭 140→160, 노출 6556→6979**(바코드 63→74, RSS 933→1133/53→59/4.25위, PDF 글 365→445/15→16). **GA4 chatgpt.com/ai-assistant 68세션 > bing 67세션 — 처음으로 최대 유입원.** Google: 11/23주 클릭 2/노출 13(7주 만의 클릭), 커버리지 11/27 기준 크롤링됨-미색인 5→6(barcode-batch는 목록에서 빠짐, json-validator-no-upload·robots-txt-mistakes·sitemap-index-files 추가), 발견됨-미색인 21→24(11/18 신규 2개 진입). RSS 제목 변경 1주차: `free rss feed generator` 2.73→2.53위(유지), `rss feed generator` 클릭 4→8 → 유지. 전체 98파일, 툴 36개.)
 
@@ -285,6 +287,28 @@
 | 2026-07-18 | 4 (+1) | 1149 (+32%) | 22개 |
 | 2026-07-20 | 4 (변화없음) | 1111 (-3%, GSC 처리지연 감안 시 사실상 flat) | 22개 |
 | 2026-07-27 | 5 (+1) | 1649 (+48%) | 35개 |
+
+**2026-12-07 세션 — 데이터 재확인 및 조치 사항**:
+
+- **Google**: 주간 클릭/노출 11/16 0/4 · 11/23 2/13 · **11/30 0/3**. 커버리지(12/04): 크롤링됨-미색인 **8** = 기존 6 + `blog/csv-vs-tsv.html`, `blog/svg-export-bloat.html`(기존 색인 글 이탈 계속). 발견됨-미색인 24 그대로(11/30 신규 external-links-finder는 아직 없음). 원인 확인은 사용자 담당(53항).
+- **Bing: 클릭 160→175, 노출 6979→7196.**
+  - `tools/code-128-bulk-generator.html` **3→52노출, 0→4클릭, 8.19위** — 10/26 발행 후 6주 만에 본격 노출. `bulk code 128 barcode generator` 74→97/8.57위, 신규 `bulk code 128 generator`(클릭 2), `bulk barcode generator code 128 pc`(클릭), **`bulk vertical code 128 generator`(4노출/클릭 1)** → 조치.
+  - `tools/barcode-batch.html` 4948→5045/74→81/8.67위. `bulk barcode generator 128` 1686/9.2위(사실상 정체).
+  - `tools/rss-generator.html` 1133→1207/59→63/4.26위. `free rss feed generator` 2.53→**2.33위**/클릭 7→9. `rss creator free` 23노출/1.96위·`rss feed maker free` 14노출/**1.07위**인데 **클릭 0이 3주째** — 1위에서 클릭 0은 이상(봇성 노출 추정). 제목은 핵심 쿼리 순위가 오르고 있어 유지.
+  - `blog/why-merged-pdf-is-bigger.html` 445→463/16 그대로. `tools/image-batch.html`, `blog/ssl-expiry-monitoring-free.html`이 리포트에서 빠짐(1~2노출 페이지).
+- **GA4(11/09~12/06)**: 활성 445, **chatgpt.com/ai-assistant 82세션**(19명) vs bing 61세션(47명) — ChatGPT 우위 확대. 조회 1위 **Code 128 페이지 81(25명, 1인당 3.2뷰)**. RSS 신·구 제목 합계 76뷰. PowerPoint 분석기 8뷰(6명), 스타일 클리너·외부 링크 툴 각 3뷰.
+
+**조치**:
+
+1. **⚠️ 회귀 버그 복구 — "Print sheet" 버튼 무동작(11/02~12/07, 5주).** 11/02 커밋 `954c589`(1,000개·PDF 시트)에서 `generateBtn` 핸들러를 async로 바꾸며 `printBtn.addEventListener` 블록이 통째로 삭제됨. 버튼·`printBtn` 변수는 남아 있어 겉보기엔 정상이었고, 이후 QA(12/04 포함)·주간 검증 모두 PDF 버튼만 테스트해서 못 잡음. 이전 버전 코드를 그대로 복원 + 회전 지원 추가. → **56항**.
+2. **세로 바코드 옵션**(`assets/js/barcode-batch.js` + 두 페이지 `#rotate` 셀렉트: Horizontal / Vertical, turned right 90° / Vertical, turned left 270°). 근거: 50항(툴 의도 쿼리) — Code 128 페이지가 막 노출되기 시작했고 클릭이 붙은 신규 쿼리. 경쟁: 대부분 단건 생성기만 회전 지원, 일괄 생성 + 인쇄/PDF 시트까지 회전하는 무료 브라우저 도구는 드묾.
+   - PNG: 캔버스 회전(`rotateCanvas`). SVG: 내용을 `<g transform>`로 감싸고 width/height·viewBox 교체(`rotateSvg`). 미리보기는 세로면 `max-height:200px`.
+   - 인쇄 시트: SVG 회전, 세로면 칸 높이 45mm 기준, 소매 코드(EAN/UPC)는 GS1 기준 길이를 height로.
+   - PDF 시트: 칸 하나를 가로 좌표계에서 그린 뒤 `concatTransformationMatrix`로 회전(90°: a=0,b=-1,c=1,d=0 / 270°: a=0,b=1,c=-1,d=0). 막대·텍스트·라벨 모두 벡터 유지. 세로면 행 높이 = 칸 폭, 내용이 칸 폭보다 길면 경고.
+   - 검증: CODE128 PNG 90°(142×244), EAN13 SVG 270°(142×234), 인쇄 팝업 SVG 크기, PDF 렌더 후 **pyzbar로 90°/270° 시트 4개 코드 모두 판독**(orientation RIGHT/LEFT), ZIP 정상, 375px 가로 스크롤 0.
+   - FAQ "Can I make vertical barcodes?" 두 페이지 추가, 안내 문구 1줄, llms.txt, sitemap lastmod 12/07, 스크립트 쿼리 `?v=20261207`.
+
+**판단 메모**: 신규 0 — Code 128 페이지가 막 Bing·ChatGPT 양쪽에서 1위 유입 페이지가 됐으므로 그 페이지의 기능 결함(인쇄)과 요구 기능(세로)을 먼저 처리하는 게 수익 1순위. Bing 신규 발견이 재개됐으니 다음 신규 세션은 Excel 클러스터 후속(veryHidden 시트) 또는 PDF 폼→CSV.
 
 **2026-12-04 세션 — 사용자 QA·SEO 점검 결과 수정**:
 
@@ -1105,10 +1129,18 @@
 53. **(신규, 2026-11-23) 사용자가 맡겠다고 한 일은 보고서에서 반복 요청하지 말고, 답을 기다리며 작업을 멈추지도 말 것.** Google 원인 확인은 사용자 몫이다. 주간 보고에는 데이터 변화만 적고, 할 수 있는 작업은 그냥 진행한다.
 54. **(신규, 2026-11-30) XML 문자열 수술에서 `<tag ...>…</tag>` 패턴은 반드시 자기 닫힘을 배제할 것: `<tag\b[^>]*?(?<!\/)>`.** 셀(`<c r="A1"/>`), 공유 수식 자식(`<f t="shared" si="0"/>`), `<cfRule .../>`는 흔하고, 배제하지 않으면 `[^>]*`가 `/`를 먹고 다음 요소까지 삼켜 데이터를 지운다. 테스트 파일에 자기 닫힘 요소를 반드시 섞을 것.
 55. **(신규, 2026-12-04) 공용 JS(`assets/js/*.js`)를 고치면 그 스크립트를 쓰는 페이지의 `?v=YYYYMMDD` 쿼리를 올리고, 툴 이름·카드 문구를 바꾸면 툴별 OG 이미지와 JSON-LD name도 같이 갱신할 것.** 구조화 데이터에 실제 근거 없는 평점(aggregateRating/review)은 넣지 않는다.
+56. **(신규, 2026-12-07) 기존 툴 JS를 리팩터링하면 페이지의 모든 버튼을 실제로 눌러 보는 테스트를 돌릴 것.** 11/02 바코드 리팩터링에서 Print sheet 핸들러가 지워졌는데, 새 기능(PDF)만 테스트해서 5주간 몰랐다. 테스트 스크립트는 "버튼 id 목록 → 클릭 → 결과(다운로드·팝업·DOM 변화) 확인"을 기본으로 한다.
 
 ---
 
 ## 12. 다음에 할 일 (우선순위 순)
+
+**★ 2026-12-07 세션 기준 다음 할 일**
+
+- **A. Code 128 페이지 추적**(52노출/4클릭 → 세로 옵션 반영 후 `vertical` 쿼리, 인쇄 시트 복구 효과는 GA4 이벤트가 없어 측정 불가 — 필요하면 print/pdf 클릭 이벤트 추가 검토).
+- **B. 11/30 다음 할 일 A~D 유효**(신규 Bing 4페이지·외부 링크 툴 추적, RSS 제목, ChatGPT 유입 페이지, Excel 후속 후보).
+- **C. 회귀 방지**: 바코드·PDF·Excel 툴은 세션마다 버튼별 클릭 테스트(56항).
+- **(수익화 항목은 9-1-1의 트래픽 조건을 실측으로 충족하기 전까지 이 목록에 올리지 말 것.)**
 
 **★ 2026-11-30 세션 기준 다음 할 일**
 

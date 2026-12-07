@@ -156,6 +156,14 @@ SKU-0042&#9;Blue mug (tab-separated name → used as the file name)"></textarea>
             <option value="false">No</option>
           </select>
         </div>
+        <div>
+          <label for="rotate">Orientation</label>
+          <select id="rotate">
+            <option value="0" selected>Horizontal</option>
+            <option value="90">Vertical, turned right (90°)</option>
+            <option value="270">Vertical, turned left (270°)</option>
+          </select>
+        </div>
       </div>
 
       <div class="toolbar">
@@ -163,7 +171,7 @@ SKU-0042&#9;Blue mug (tab-separated name → used as the file name)"></textarea>
         <button class="btn btn-outline" id="downloadZipBtn" style="display:none;">Download all as ZIP</button>
       </div>
       <div class="progress-status" id="progressStatus"><span class="spinner"></span><span id="progressText"></span></div>
-      <p style="margin-top:14px; font-size:0.85rem; color:#5a6472;">Up to 1,000 codes per batch (the first 200 are previewed; every one goes into the ZIP and the PDF sheet). Codes that don't fit the selected format are skipped and listed below the results with the reason (wrong length, non-numeric, or a check digit that doesn't match). If your EAN list has 12 digits (or your UPC list 11) because the check digit was never added, choose <strong>Missing — calculate it</strong>. Numbers that look damaged by a spreadsheet (a dropped leading zero, <code>4.00638E+12</code>) are called out by name. For printing, pick <strong>SVG</strong> or <strong>PNG — large</strong>, or use the print sheet under the results.</p>
+      <p style="margin-top:14px; font-size:0.85rem; color:#5a6472;">Up to 1,000 codes per batch (the first 200 are previewed; every one goes into the ZIP and the PDF sheet). Codes that don't fit the selected format are skipped and listed below the results with the reason (wrong length, non-numeric, or a check digit that doesn't match). If your EAN list has 12 digits (or your UPC list 11) because the check digit was never added, choose <strong>Missing — calculate it</strong>. Numbers that look damaged by a spreadsheet (a dropped leading zero, <code>4.00638E+12</code>) are called out by name. For printing, pick <strong>SVG</strong> or <strong>PNG — large</strong>, or use the print sheet under the results. Need them upright? Set <strong>Orientation</strong> to vertical.</p>
     </div>
 
     <div class="panel" id="resultsPanel" style="margin-top:24px; display:none;">
@@ -215,6 +223,8 @@ SKU-0042&#9;Blue mug (tab-separated name → used as the file name)"></textarea>
     <p>Up to 1,000 barcodes per run. The page previews the first 200 so it stays responsive on phones, but all of them go into the ZIP and the PDF sheet. For a longer list, run it in chunks of 1,000.</p>
     <h3>Can I get them all as one PDF?</h3>
     <p>Yes. After generating, choose how many barcodes per row and a page size (A4 or US Letter), then click <strong>Download PDF sheet</strong>. Every barcode is drawn as vector bars, so the widths stay exact on any printer, with its name underneath and dashed cutting guides, over as many pages as the list needs. Print it at 100% scale ("Actual size"). For long values, use 2 or 3 per row so the bars stay wide enough to scan. <strong>Print sheet</strong> opens the same layout as a web page if you'd rather print from the browser.</p>
+    <h3>Can I make vertical barcodes?</h3>
+    <p>Yes. Set <em>Orientation</em> to <em>Vertical, turned right</em> or <em>Vertical, turned left</em> before generating. The PNG and SVG files, the ZIP, the print sheet and the PDF sheet all come out rotated, for labels on the side of a box, the spine of a binder or a narrow shelf edge. Turned right puts the human-readable text on the left of the bars, turned left puts it on the right. Scanners read a barcode in any direction, so rotating it doesn't change what scans.</p>
     <h3>Can I make Amazon FNSKU labels with this?</h3>
     <p>FNSKU labels are Code 128, so you can generate the barcode itself here from the FNSKU (the <code>X00…</code> code). The label Amazon expects also carries the product title and condition at a specific size, so the label PDF from Seller Central is still the safest source for inbound FBA shipments. Use this tool for internal stock labels, or when you need many barcodes in a format Seller Central doesn't provide.</p>
     <h3>Is this GS1-128 (EAN-128)?</h3>
@@ -282,7 +292,7 @@ SKU-0042&#9;Blue mug (tab-separated name → used as the file name)"></textarea>
     </div>
   </footer>
 
-<script src="/assets/js/barcode-batch.js?v=20261204"></script>
+<script src="/assets/js/barcode-batch.js?v=20261207"></script>
 
 </body>
 </html>

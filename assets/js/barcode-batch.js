@@ -73,6 +73,30 @@ document.addEventListener('DOMContentLoaded', function () {
   var pdfStatus = document.getElementById('pdfStatus');
 
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  // Vertical barcodes: 90 = turned clockwise (text ends up on the left), 270 = anticlockwise (text on the right).
+  function getRotation() { var el = document.getElementById('rotate'); var v = el ? parseInt(el.value, 10) : 0; return v === 90 || v === 270 ? v : 0; }
+  function rotateCanvas(src, deg) {
+    if (!deg) return src;
+    var c = document.createElement('canvas'); c.width = src.height; c.height = src.width;
+    var ctx = c.getContext('2d');
+    if (deg === 90) { ctx.translate(c.width, 0); ctx.rotate(Math.PI / 2); } else { ctx.translate(0, c.height); ctx.rotate(-Math.PI / 2); }
+    ctx.drawImage(src, 0, 0);
+    return c;
+  }
+  // Wraps the barcode's contents in a rotated group and swaps the SVG's width and height.
+  function rotateSvg(svg, deg) {
+    if (!deg) return svg;
+    var w = parseFloat(svg.getAttribute('width')) || 0, h = parseFloat(svg.getAttribute('height')) || 0;
+    if (!w || !h) return svg;
+    var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('transform', deg === 90 ? 'translate(' + h + ',0) rotate(90)' : 'translate(0,' + w + ') rotate(-90)');
+    while (svg.firstChild) g.appendChild(svg.firstChild);
+    svg.appendChild(g);
+    svg.setAttribute('width', h + 'px'); svg.setAttribute('height', w + 'px');
+    svg.setAttribute('viewBox', '0 0 ' + h + ' ' + w);
+    return svg;
+  }
   // ASCII-only file name part; '' when nothing usable is left (e.g. a Korean or other non-Latin label).
   function slugify(s) {
     return String(s).replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 40).replace(/^-+|-+$/g, '');
@@ -157,6 +181,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var showText = document.getElementById('showText').value === 'true';
     var checkMode = document.getElementById('checkMode').value;
     var output = document.getElementById('output').value;
+    var rotation = getRotation();
 
     barcodeGrid.innerHTML = '';
     errorList.innerHTML = '';
@@ -194,6 +219,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (output === 'svg') {
           var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
           JsBarcode(svg, code, opts);
+          rotateSvg(svg, rotation);
           svgText = new XMLSerializer().serializeToString(svg);
           // Some serializers emit xmlns twice (JsBarcode also sets it as an attribute) — duplicates make the file invalid XML
           svgText = svgText.replace(/^(<svg\b[^>]*?\sxmlns="[^"]*")([^>]*?)\sxmlns="[^"]*"/, '$1$2');
@@ -203,7 +229,7 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
           var canvas = document.createElement('canvas');
           JsBarcode(canvas, code, opts);
-          dataUrl = canvas.toDataURL('image/png');
+          dataUrl = rotateCanvas(canvas, rotation).toDataURL('image/png');
           ext = '.png';
         }
       } catch (e) {
@@ -216,7 +242,7 @@ document.addEventListener('DOMContentLoaded', function () {
       while (usedNames[name]) { name = base + '-' + n; n++; }
       usedNames[name] = true;
       var filename = name + ext;
-      lastResults.push({ name: filename, dataUrl: dataUrl, svg: svgText, code: code, label: label, opts: opts });
+      lastResults.push({ name: filename, dataUrl: dataUrl, svg: svgText, code: code, label: label, opts: opts, rotation: rotation });
       if (lastResults.length > MAX_PREVIEWS) return;
 
       var cell = document.createElement('div');
@@ -225,7 +251,7 @@ document.addEventListener('DOMContentLoaded', function () {
       cell.style.alignItems = 'center';
       cell.style.textAlign = 'center';
       cell.innerHTML =
-        '<img src="' + dataUrl + '" style="width:100%; max-width:200px; height:auto; margin-bottom:8px; background:#fff; padding:6px; border:1px solid var(--paper-dim);" alt="Barcode for ' + esc(code) + '">' +
+        '<img src="' + dataUrl + '" style="' + (rotation ? 'width:auto; max-width:100%; max-height:200px;' : 'width:100%; max-width:200px; height:auto;') + ' margin-bottom:8px; background:#fff; padding:6px; border:1px solid var(--paper-dim);" alt="Barcode for ' + esc(code) + '">' +
         '<span class="fname" style="width:100%; margin-bottom:8px;">' + esc(code) + '</span>' +
         (label ? '<span style="display:block; width:100%; font-size:0.78rem; color:#5a6472; margin-bottom:8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + esc(label) + '</span>' : '') +
         (prep.added ? '<span style="display:block; font-size:0.75rem; color:#1f6b41; margin-bottom:8px;">check digit ' + code.slice(-1) + ' added</span>' : '') +
@@ -301,7 +327,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var font = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
       var black = PDFLib.rgb(0, 0, 0);
       var page = doc.addPage([size[0] * PT, size[1] * PT]);
-      var y = M, row = [], minScale = 1, anyRetail = false;
+      var y = M, row = [], minScale = 1, anyRetail = false, rotated = lastResults[0].rotation || 0, tooTall = false;
       function fits(text) { try { font.widthOfTextAtSize(text, 10); return true; } catch (e) { return false; } }
       function drawCell(c, x, top) {
         var L = c.L, bx = x + (cellW - L.mods * L.m) / 2, cx = bx + 5 * L.m;
@@ -335,15 +361,25 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       }
       function cellHeight(c) { return c.L.H + (c.L.fs ? c.L.fs + 1.2 : 0.6) + (c.label ? LBL * 1.3 : 0); }
+      // A vertical cell is drawn as a horizontal one in its own coordinate system, then turned on the page.
+      function drawRotated(c, x, top, deg) {
+        var contentH = cellHeight(c), offX = Math.max(0, (cellW - contentH) / 2);
+        var e, f, a, b, cc, d;
+        if (deg === 90) { a = 0; b = -1; cc = 1; d = 0; e = (x + offX + contentH - size[1]) * PT; f = (size[1] - top) * PT; }
+        else { a = 0; b = 1; cc = -1; d = 0; e = (x + offX + size[1]) * PT; f = (size[1] - top - cellW) * PT; }
+        page.pushOperators(PDFLib.pushGraphicsState(), PDFLib.concatTransformationMatrix(a, b, cc, d, e, f));
+        drawCell(c, 0, 0);
+        page.pushOperators(PDFLib.popGraphicsState());
+      }
       function flushRow() {
         if (!row.length) return;
-        var rowH = Math.max.apply(null, row.map(cellHeight)) + 2 * PAD;
+        var rowH = rotated ? cellW : Math.max.apply(null, row.map(cellHeight)) + 2 * PAD;
         if (y + rowH > size[1] - M && y > M) { page = doc.addPage([size[0] * PT, size[1] * PT]); y = M; }
         row.forEach(function (c, i) {
           var x = M + i * (cellW + GX);
           page.drawRectangle({ x: x * PT, y: (size[1] - y - rowH) * PT, width: cellW * PT, height: rowH * PT,
             borderColor: PDFLib.rgb(0.73, 0.73, 0.73), borderWidth: 0.4, borderDashArray: [2, 2] });
-          drawCell(c, x, y + PAD);
+          if (rotated) drawRotated(c, x, y, rotated); else drawCell(c, x, y + PAD);
         });
         y += rowH + GY; row = [];
       }
@@ -353,6 +389,7 @@ document.addEventListener('DOMContentLoaded', function () {
         try { L = layoutBarcode(r, innerW); } catch (e) { continue; }
         if (L.retail) { anyRetail = true; minScale = Math.min(minScale, L.scale); }
         var cell = { L: L, label: r.label || '' };
+        if (rotated && cellHeight(cell) > cellW) tooTall = true;
         if (cell.label && !fits(cell.label)) {
           var png = await textToPng(cell.label, 48);
           cell.labelImg = { img: await doc.embedPng(png.bytes), w: png.w, h: png.h };
@@ -372,11 +409,52 @@ document.addEventListener('DOMContentLoaded', function () {
           (minScale < 0.8 ? ', below the GS1 minimum of 80% for retail checkout. Use fewer per row.' : '.');
         if (minScale < 0.8) pdfStatus.style.color = '#8a5a00';
       }
+      if (tooTall) { msg += ' Some vertical barcodes are taller than a column is wide and may overlap their neighbours. Use fewer per row.'; pdfStatus.style.color = '#8a5a00'; }
       pdfStatus.textContent = msg;
     } catch (e) {
       pdfStatus.style.color = '#b5451b';
       pdfStatus.textContent = 'Could not build the PDF: ' + ((e && e.message) || e);
     } finally { btn.disabled = false; }
+  });
+
+  // Print sheet: every barcode re-drawn as SVG (sharp at any print size) on one page.
+  printBtn.addEventListener('click', function () {
+    if (!lastResults.length) return;
+    var perRow = parseInt(document.getElementById('perRow').value, 10) || 3;
+    var anyRetail = false, rotated = lastResults[0].rotation || 0;
+    var cells = lastResults.map(function (r) {
+      var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      var o = {}; for (var k in r.opts) o[k] = r.opts[k];
+      var retail = (o.format === 'EAN13' || o.format === 'UPC');
+      // Retail codes: GS1 nominal (100%) proportions: 95 modules = 31.35 mm of bars, 22.85 mm bar height
+      o.width = 2; o.height = retail ? 139 : 100; o.fontSize = 20; o.margin = 10;
+      try { JsBarcode(svg, r.code, o); } catch (e) { return ''; }
+      var px = parseFloat(svg.getAttribute('width')) || 242;
+      rotateSvg(svg, r.rotation || 0);
+      if (retail) {
+        var mm = (31.35 * px / 190).toFixed(2);
+        svg.setAttribute('style', (r.rotation ? 'height:' + mm + 'mm; width:auto;' : 'width:' + mm + 'mm; height:auto;') + ' max-width:100%; margin:0 auto;');
+        anyRetail = true;
+      }
+      var markup = new XMLSerializer().serializeToString(svg);
+      return '<div class="cell">' + markup + (r.label ? '<div class="lbl">' + esc(r.label) + '</div>' : '') + '</div>';
+    }).join('');
+    var w = window.open('', '_blank');
+    if (!w) { alert('Your browser blocked the print window. Allow pop-ups for this site and try again.'); return; }
+    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Barcodes — print sheet</title><style>' +
+      '@page { margin: 10mm; } body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; }' +
+      '.grid { display: grid; grid-template-columns: repeat(' + perRow + ', 1fr); gap: 6mm 4mm; }' +
+      '.cell { break-inside: avoid; page-break-inside: avoid; text-align: center; padding: 2mm; border: 0.2mm dashed #bbb; }' +
+      (rotated ? '.cell svg { max-width: 100%; height: 45mm; width: auto; display: block; margin: 0 auto; }' : '.cell svg { width: 100%; height: auto; display: block; margin: 0 auto; }') +
+      ' .lbl { font-size: 9pt; margin-top: 1mm; word-break: break-word; }' +
+      '.tip { font-size: 10pt; margin: 0 0 6mm; } @media print { .tip { display: none; } }' +
+      '</style></head><body><p class="tip">Print with scaling at 100% (or "Actual size"). To get one PDF, choose "Save as PDF" as the printer. The dashed lines are cutting guides.' +
+      (anyRetail && perRow >= 5 ? ' <strong>At 5 per row, UPC/EAN codes are shrunk to about three-quarters of their standard size, below the GS1 minimum of 80% for retail checkout. Use 4 or fewer per row for those.</strong>' : '') +
+      '</p><div class="grid">' +
+      cells + '</div></body></html>');
+    w.document.close();
+    w.focus();
+    setTimeout(function () { try { w.print(); } catch (e) {} }, 400);
   });
 
   downloadZipBtn.addEventListener('click', function () {

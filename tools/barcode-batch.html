@@ -156,6 +156,14 @@ SKU-0042&#9;Blue mug (tab-separated name → used as the file name)"></textarea>
             <option value="false">No</option>
           </select>
         </div>
+        <div>
+          <label for="rotate">Orientation</label>
+          <select id="rotate">
+            <option value="0" selected>Horizontal</option>
+            <option value="90">Vertical, turned right (90°)</option>
+            <option value="270">Vertical, turned left (270°)</option>
+          </select>
+        </div>
       </div>
 
       <div class="toolbar">
@@ -163,7 +171,7 @@ SKU-0042&#9;Blue mug (tab-separated name → used as the file name)"></textarea>
         <button class="btn btn-outline" id="downloadZipBtn" style="display:none;">Download all as ZIP</button>
       </div>
       <div class="progress-status" id="progressStatus"><span class="spinner"></span><span id="progressText"></span></div>
-      <p style="margin-top:14px; font-size:0.85rem; color:#5a6472;">Up to 1,000 codes per batch (the first 200 are previewed; every one goes into the ZIP and the PDF sheet). Codes that don't fit the selected format are skipped and listed below the results with the reason (wrong length, non-numeric, or a check digit that doesn't match). If your EAN list has 12 digits (or your UPC list 11) because the check digit was never added, choose <strong>Missing — calculate it</strong>. Numbers that look damaged by a spreadsheet (a dropped leading zero, <code>4.00638E+12</code>) are called out by name. For printing, pick <strong>SVG</strong> or <strong>PNG — large</strong>, or use the print sheet under the results.</p>
+      <p style="margin-top:14px; font-size:0.85rem; color:#5a6472;">Up to 1,000 codes per batch (the first 200 are previewed; every one goes into the ZIP and the PDF sheet). Codes that don't fit the selected format are skipped and listed below the results with the reason (wrong length, non-numeric, or a check digit that doesn't match). If your EAN list has 12 digits (or your UPC list 11) because the check digit was never added, choose <strong>Missing — calculate it</strong>. Numbers that look damaged by a spreadsheet (a dropped leading zero, <code>4.00638E+12</code>) are called out by name. For printing, pick <strong>SVG</strong> or <strong>PNG — large</strong>, or use the print sheet under the results. Need them upright? Set <strong>Orientation</strong> to vertical.</p>
     </div>
 
     <div class="panel" id="resultsPanel" style="margin-top:24px; display:none;">
@@ -230,6 +238,8 @@ SKU-0042&#9;Blue mug (tab-separated name → used as the file name)"></textarea>
     <p>Characters outside a chosen set (lower case in A, a tab in B, letters in C) are skipped and listed, and so is anything outside ASCII (accented letters, curly quotes, non-Latin scripts), which Code 128 can't encode at all.</p>
     <h3>Can I print them all on one sheet, or save them as one PDF?</h3>
     <p>Yes. After generating, choose how many barcodes per row and a page size, then click <strong>Download PDF sheet</strong>. You get a PDF with every barcode drawn as vector bars (exact widths, sharp on any printer), its name underneath and dashed cutting guides, over as many pages as needed. <strong>Print sheet</strong> opens the same layout as a web page instead. Keep scaling at 100% ("Actual size") either way. UPC-A and EAN-13 are placed at their standard 100% size (about 31 mm of bars, 23 mm bar height) whenever they fit. At 4 per row they fit on A4 and Letter. At 5 per row the cells are too narrow, so they shrink to about three-quarters of that, below GS1's 80% minimum for retail checkout, and the tool tells you. Code 128 fills the cell width, so long values get thin bars at 4–5 per row, and 2 or 3 per row is safer for those. This is a plain grid, not a template for a specific label stock such as Avery sheets.</p>
+    <h3>Can I make vertical barcodes?</h3>
+    <p>Yes. Set <em>Orientation</em> to <em>Vertical, turned right</em> or <em>Vertical, turned left</em> before generating. The PNG and SVG files, the ZIP, the print sheet and the PDF sheet all come out rotated, for labels on the side of a box, the spine of a binder or a narrow shelf edge. Turned right puts the human-readable text on the left of the bars, turned left puts it on the right. Scanners read a barcode in any direction, so rotating it doesn't change what scans.</p>
     <h3>Does it work offline?</h3>
     <p>Once the page has loaded, yes. Everything runs in your browser, so you can disconnect and keep generating, downloading and printing. The only network requests happen when the page first loads, to fetch the open-source barcode and ZIP libraries it is built on.</p>
     <h3>Which output should I pick for printed labels?</h3>
@@ -299,7 +309,7 @@ SKU-0042&#9;Blue mug (tab-separated name → used as the file name)"></textarea>
     </div>
   </footer>
 
-<script src="/assets/js/barcode-batch.js?v=20261204"></script>
+<script src="/assets/js/barcode-batch.js?v=20261207"></script>
 
 </body>
 </html>
