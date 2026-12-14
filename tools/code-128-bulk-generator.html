@@ -4,18 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bulk Code 128 Barcode Generator — Free, A/B/C, ZIP or Print Sheet | FreeToolDev</title>
-<meta name="description" content="Free bulk Code 128 barcode generator: paste or import up to 1,000 SKUs (CSV or Excel columns), choose auto, A, B or C, and download PNG/SVG in one ZIP or a ready-to-print PDF sheet. No upload.">
+<meta name="description" content="Free bulk Code 128 barcode generator: paste or import up to 1,000 SKUs (CSV or .xlsx), choose auto, A, B or C, and download PNG/SVG in one ZIP or a ready-to-print PDF sheet. No upload.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://freetooldev.com/tools/code-128-bulk-generator.html">
 <meta property="og:title" content="Bulk Code 128 Barcode Generator — Free, A/B/C, ZIP or Print Sheet | FreeToolDev">
-<meta property="og:description" content="Free bulk Code 128 barcode generator: paste or import up to 1,000 SKUs (CSV or Excel columns), choose auto, A, B or C, and download PNG/SVG in one ZIP or a ready-to-print PDF sheet. No upload.">
+<meta property="og:description" content="Free bulk Code 128 barcode generator: paste or import up to 1,000 SKUs (CSV or .xlsx), choose auto, A, B or C, and download PNG/SVG in one ZIP or a ready-to-print PDF sheet. No upload.">
 <meta property="og:image" content="https://freetooldev.com/assets/img/og/code-128-bulk-generator.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:site_name" content="FreeToolDev">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Bulk Code 128 Barcode Generator — Free, A/B/C, ZIP or Print Sheet | FreeToolDev">
-<meta name="twitter:description" content="Free bulk Code 128 barcode generator: paste or import up to 1,000 SKUs (CSV or Excel columns), choose auto, A, B or C, and download PNG/SVG in one ZIP or a ready-to-print PDF sheet. No upload.">
+<meta name="twitter:description" content="Free bulk Code 128 barcode generator: paste or import up to 1,000 SKUs (CSV or .xlsx), choose auto, A, B or C, and download PNG/SVG in one ZIP or a ready-to-print PDF sheet. No upload.">
 <meta name="twitter:image" content="https://freetooldev.com/assets/img/og/code-128-bulk-generator.png">
 <link rel="canonical" href="https://freetooldev.com/tools/code-128-bulk-generator.html">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -40,7 +40,7 @@
  "@context": "https://schema.org",
  "@type": "SoftwareApplication",
  "name": "Bulk Code 128 Generator",
- "description": "Free bulk Code 128 barcode generator: paste or import up to 1,000 SKUs (CSV or Excel columns), choose auto, A, B or C, and download PNG/SVG in one ZIP or a ready-to-print PDF sheet. No upload.",
+ "description": "Free bulk Code 128 barcode generator: paste or import up to 1,000 SKUs (CSV or .xlsx), choose auto, A, B or C, and download PNG/SVG in one ZIP or a ready-to-print PDF sheet. No upload.",
  "url": "https://freetooldev.com/tools/code-128-bulk-generator.html",
  "image": "https://freetooldev.com/assets/img/og/code-128-bulk-generator.png",
  "applicationCategory": "BusinessApplication",
@@ -104,7 +104,7 @@
   <div class="wrap">
     <span class="eyebrow">Batch · No-upload</span>
     <h1>Bulk Code 128 Barcode Generator</h1>
-    <p>Paste a list of SKUs, serial numbers or asset tags — or import a CSV, or copy two columns (code + name) straight from Excel — and get a Code 128 barcode for every line. Choose automatic set switching or force Code 128 A, B or C, then download them all as PNG or SVG in one ZIP, or print them on one sheet. Everything runs in your browser.</p>
+    <p>Paste a list of SKUs, serial numbers or asset tags — or import a CSV or .xlsx file, or copy two columns (code + name) straight from Excel — and get a Code 128 barcode for every line. Choose automatic set switching or force Code 128 A, B or C, then download them all as PNG or SVG in one ZIP, or print them on one sheet. Everything runs in your browser.</p>
   </div>
 </section>
 
@@ -117,8 +117,8 @@ BIN-A-042
 ASSET-2026-0007
 SKU-0042&#9;Blue mug (tab-separated name → used as the file name)"></textarea>
       <div class="toolbar" style="margin-top:10px; align-items:center;">
-        <label class="btn btn-outline" for="importFile" style="cursor:pointer; margin:0;">Import CSV / TXT…</label>
-        <input type="file" id="importFile" accept=".csv,.tsv,.txt,.xlsx,.xls,text/csv,text/plain" style="display:none;">
+        <label class="btn btn-outline" for="importFile" style="cursor:pointer; margin:0;">Import CSV / Excel…</label>
+        <input type="file" id="importFile" accept=".csv,.tsv,.txt,.xlsx,.xlsm,.xls,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none;">
         <span id="importNote" style="font-size:0.8rem; color:#5a6472;"></span>
       </div>
 
@@ -216,13 +216,15 @@ SKU-0042&#9;Blue mug (tab-separated name → used as the file name)"></textarea>
     <p>Code 128 grows with its content. In set B, each character takes 11 modules, plus 35 modules for the start, check and stop characters, plus a quiet zone of at least 10 modules on each side. A 10-character SKU is therefore 145 modules of bars. At a common 0.25 mm module that's about 36 mm, plus at least 2.5 mm of clear space at each end. Long all-numeric codes shrink a lot in set C, where 12 digits become 6 symbols. If a barcode won't fit your label, shorten the data, or use more digits and fewer letters, before you shrink the bars. Bars that are too thin are the usual reason a printed label won't scan.</p>
 
     <h2>Getting your list in</h2>
-    <p>Paste one code per line. Or select a code column and a name column in Excel or Google Sheets (code first) and paste both. Each row arrives tab-separated: the code is encoded, and the name becomes the downloaded file name and the caption on the print sheet. <strong>Import CSV / TXT</strong> loads a file the same way. The first column is the code, the second is the name, and a header row such as "SKU" or "Code" is skipped. Excel files (.xlsx) can't be read directly, so save them as CSV first or copy and paste. If your codes are long numbers, format the column as Text before exporting. Otherwise Excel may turn them into <code>1.23E+12</code> or drop leading zeros (<a href="/blog/excel-csv-number-mangling.html">why that happens</a>).</p>
+    <p>Paste one code per line. Or select a code column and a name column in Excel or Google Sheets (code first) and paste both. Each row arrives tab-separated: the code is encoded, and the name becomes the downloaded file name and the caption on the print sheet. <strong>Import CSV / Excel</strong> loads a .csv, .txt or .xlsx file the same way. The first column is the code, the second is the name, and a header row such as "SKU" or "Code" is skipped. If you export a CSV with long numbers, format the column as Text first. Otherwise Excel may write them as <code>1.23E+12</code> or drop leading zeros (<a href="/blog/excel-csv-number-mangling.html">why that happens</a>). Importing the .xlsx itself avoids most of that, as the FAQ below explains.</p>
 
     <h2>FAQ</h2>
     <h3>Is there a limit?</h3>
     <p>Up to 1,000 barcodes per run. The page previews the first 200 so it stays responsive on phones, but all of them go into the ZIP and the PDF sheet. For a longer list, run it in chunks of 1,000.</p>
     <h3>Can I get them all as one PDF?</h3>
     <p>Yes. After generating, choose how many barcodes per row and a page size (A4 or US Letter), then click <strong>Download PDF sheet</strong>. Every barcode is drawn as vector bars, so the widths stay exact on any printer, with its name underneath and dashed cutting guides, over as many pages as the list needs. Print it at 100% scale ("Actual size"). For long values, use 2 or 3 per row so the bars stay wide enough to scan. <strong>Print sheet</strong> opens the same layout as a web page if you'd rather print from the browser.</p>
+    <h3>Can I make Code 128 barcodes straight from an Excel file?</h3>
+    <p>Yes. Choose <strong>Import CSV / Excel</strong> and pick the .xlsx. The tool reads the first visible sheet and takes the first two columns that hold values: codes first, names second. The file is opened in your browser and never uploaded, and no macro or add-in is involved. Reading the .xlsx gets the number stored in the cell, not the text Excel displays. So a SKU shown as <code>4.00638E+12</code> still comes through as <code>4006381333931</code>, and a column formatted as <code>000000000000</code> keeps its leading zeros. Numbers longer than 15 digits are the exception, because Excel rounds them when they are typed in. Keep those as text in the sheet. Older .xls files need to be saved as .xlsx or CSV first.</p>
     <h3>Can I make vertical barcodes?</h3>
     <p>Yes. Set <em>Orientation</em> to <em>Vertical, turned right</em> or <em>Vertical, turned left</em> before generating. The PNG and SVG files, the ZIP, the print sheet and the PDF sheet all come out rotated, for labels on the side of a box, the spine of a binder or a narrow shelf edge. Turned right puts the human-readable text on the left of the bars, turned left puts it on the right. Scanners read a barcode in any direction, so rotating it doesn't change what scans.</p>
     <h3>Can I make Amazon FNSKU labels with this?</h3>
@@ -292,7 +294,7 @@ SKU-0042&#9;Blue mug (tab-separated name → used as the file name)"></textarea>
     </div>
   </footer>
 
-<script src="/assets/js/barcode-batch.js?v=20261207"></script>
+<script src="/assets/js/barcode-batch.js?v=20261214"></script>
 
 </body>
 </html>

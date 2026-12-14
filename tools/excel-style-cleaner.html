@@ -152,6 +152,8 @@
     <p>You can right-click a style in the Cell Styles gallery and choose Delete, one at a time, which isn't realistic for thousands. The common alternatives each have a catch: the macros posted on forums often stop partway on large lists and can't run in Excel for the web or where macros are blocked, the Inquire add-in's <em>Clean Excess Cell Formatting</em> is Windows-only and only in some Office editions, and style-removal apps for Windows don't help on a Mac. This page reads the workbook's own style list directly, works the same on any computer, and removes only what no cell uses.</p>
 
     <h2>FAQ</h2>
+    <h3>Excel has too many styles. How do I delete them all at once?</h3>
+    <p>Add the workbook here with <strong>Custom cell styles that no cell uses</strong> ticked and download the cleaned copy. Every unused custom style is removed in one pass, whether there are 50 or 50,000, while styles that cells or tables still use are kept. Tick <strong>Also unused built-in styles</strong> as well if you want the gallery back to a short list. The report shows how many styles were in the file before and after, so you can see the change without opening Excel.</p>
     <h3>Will my formatting change?</h3>
     <p>No. A cell format is only removed when no cell, row or column refers to it, and a named style only when no remaining format is based on it. The formats that stay are renumbered and every cell reference is updated in the same pass, so each cell points at the same font, fill, border and number format as before. Conditional formatting uses a separate list and isn't touched.</p>
     <h3>I still get the error after cleaning.</h3>

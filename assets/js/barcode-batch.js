@@ -47,24 +47,102 @@ document.addEventListener('DOMContentLoaded', function () {
       var f = importInput.files[0];
       importInput.value = '';
       if (!f) return;
-      if (/\.(xlsx|xls|ods|numbers)$/i.test(f.name)) {
-        importNote.textContent = f.name + ' is a spreadsheet file. In Excel or Google Sheets choose File → Save as / Download → CSV, then import the CSV — or just copy the two columns and paste them above.';
+      if (/\.(xlsx|xlsm)$/i.test(f.name)) {
+        importNote.textContent = 'Reading ' + f.name + '…';
+        readXlsxRows(f).then(function (res) { fillFromRows(res.rows, f.name + (res.sheet ? ' (sheet "' + res.sheet + '")' : '')); })
+          .catch(function (err) { importNote.textContent = f.name + ': ' + (err && err.message ? err.message : 'could not be read') + ' You can also copy the two columns in Excel and paste them above.'; });
+        return;
+      }
+      if (/\.(xls|ods|numbers)$/i.test(f.name)) {
+        importNote.textContent = f.name + ' is an older or non-Excel spreadsheet format. Save it as .xlsx or CSV (File → Save as / Download), then import it, or just copy the two columns and paste them above.';
         return;
       }
       var reader = new FileReader();
       reader.onload = function (e) {
-        var rows = parseDelimited(String(e.target.result).replace(/^﻿/, ''));
-        var header = '';
-        if (rows.length && /^(codes?|sku|skus|barcodes?|upc|ean|gtin|item|items|id|number)$/i.test((rows[0][0] || '').trim())) { header = rows[0][0].trim(); rows.shift(); }
-        var out = rows.map(function (r) {
-          var code = (r[0] || '').trim(), name = (r[1] || '').trim();
-          return name ? code + '\t' + name : code;
-        });
-        itemsInput.value = out.join('\n');
-        importNote.textContent = 'Loaded ' + out.length + ' row' + (out.length === 1 ? '' : 's') + ' from ' + f.name + (header ? ' (skipped header "' + header + '")' : '') + '. First column is the code, second is the name used for the file. ' + (out.length > MAX_ITEMS ? 'Only the first ' + MAX_ITEMS + ' are generated per run.' : '');
+        fillFromRows(parseDelimited(String(e.target.result).replace(/^﻿/, '')), f.name);
       };
       reader.readAsText(f);
     });
+  }
+  // Rows → text box: first column = code, second = name; a header row such as "SKU" is skipped.
+  function fillFromRows(rows, source) {
+    var header = '';
+    if (rows.length && /^(codes?|sku|skus|barcodes?|upc|ean|gtin|item|items|id|number)$/i.test((rows[0][0] || '').trim())) { header = rows[0][0].trim(); rows.shift(); }
+    var blank = 0, out = [];
+    rows.forEach(function (r) {
+      var code = (r[0] || '').trim(), name = (r[1] || '').trim();
+      if (!code) { blank++; return; }
+      out.push(name ? code + '\t' + name : code);
+    });
+    itemsInput.value = out.join('\n');
+    importNote.textContent = 'Loaded ' + out.length + ' row' + (out.length === 1 ? '' : 's') + ' from ' + source + (header ? ' (skipped header "' + header + '")' : '') + (blank ? ', skipped ' + blank + ' row' + (blank === 1 ? '' : 's') + ' with an empty code cell' : '') + '. First column is the code, second is the name used for the file. ' + (out.length > MAX_ITEMS ? 'Only the first ' + MAX_ITEMS + ' are generated per run.' : '');
+  }
+  // Minimal .xlsx reader (first visible sheet, first two used columns), using the JSZip already on the page.
+  function xmlText(s) { return String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&'); }
+  function colIndex(ref) { var m = /^([A-Z]+)/.exec(ref || ''), n = 0; if (!m) return -1; for (var i = 0; i < m[1].length; i++) n = n * 26 + m[1].charCodeAt(i) - 64; return n - 1; }
+  function numText(v) {
+    if (/e/i.test(v)) { var n = Number(v); if (isFinite(n) && Math.abs(n) < 1e21) return Math.abs(n) >= 1e15 ? BigInt(Math.round(n)).toString() : String(Math.round(n * 1e6) / 1e6); }
+    return v;
+  }
+  async function readXlsxRows(file) {
+    var zip;
+    try { zip = await JSZip.loadAsync(file); } catch (e) { throw new Error('isn\'t a readable .xlsx file (it may be an older .xls renamed, or password-protected).'); }
+    var wb = zip.file('xl/workbook.xml'), rels = zip.file('xl/_rels/workbook.xml.rels');
+    if (!wb || !rels) throw new Error('doesn\'t look like an Excel workbook.');
+    var wbx = await wb.async('string'), relx = await rels.async('string');
+    var sheets = wbx.match(/<(?:\w+:)?sheet\b[^>]*>/g) || [], pick = null;
+    for (var i = 0; i < sheets.length && !pick; i++) if (!/state="(hidden|veryHidden)"/.test(sheets[i])) pick = sheets[i];
+    if (!pick) throw new Error('has no visible sheet.');
+    var rid = (/\sr:id="([^"]+)"/.exec(pick) || [])[1], sname = xmlText((/\sname="([^"]*)"/.exec(pick) || [])[1] || '');
+    var rel = (relx.match(/<Relationship\b[^>]*>/g) || []).filter(function (t) { return t.indexOf('Id="' + rid + '"') !== -1; })[0];
+    var target = rel ? (/Target="([^"]+)"/.exec(rel) || [])[1] : null;
+    if (!target) throw new Error('has a sheet that couldn\'t be found.');
+    var path = target.charAt(0) === '/' ? target.slice(1) : 'xl/' + target.replace(/^\.\//, '');
+    var shared = [];
+    if (zip.file('xl/sharedStrings.xml')) {
+      var ss = await zip.file('xl/sharedStrings.xml').async('string');
+      (ss.match(/<(?:\w+:)?si\b[\s\S]*?<\/(?:\w+:)?si>/g) || []).forEach(function (si) {
+        var t = '', m, re = /<(?:\w+:)?t\b[^>]*>([\s\S]*?)<\/(?:\w+:)?t>/g;
+        si = si.replace(/<(?:\w+:)?rPh\b[\s\S]*?<\/(?:\w+:)?rPh>/g, '');
+        while ((m = re.exec(si))) t += m[1];
+        shared.push(xmlText(t));
+      });
+    }
+    // Cells formatted as "000000000000" (a common way to keep UPC/EAN leading zeros) store the bare number: pad it back.
+    var padByStyle = [];
+    if (zip.file('xl/styles.xml')) {
+      var st = await zip.file('xl/styles.xml').async('string'), fmts = {}, fm, fre = /<(?:\w+:)?numFmt\b[^>]*?numFmtId="(\d+)"[^>]*?formatCode="([^"]*)"/g;
+      while ((fm = fre.exec(st))) fmts[fm[1]] = xmlText(fm[2]);
+      var xfs = (/<(?:\w+:)?cellXfs\b[^>]*>([\s\S]*?)<\/(?:\w+:)?cellXfs>/.exec(st) || [])[1] || '';
+      (xfs.match(/<(?:\w+:)?xf\b[^>]*>/g) || []).forEach(function (xf, k) {
+        var code = fmts[(/numFmtId="(\d+)"/.exec(xf) || [])[1]] || '';
+        var z = /^"?0+"?$/.test(code.replace(/\\/g, '')) ? code.replace(/[^0]/g, '').length : 0;
+        padByStyle[k] = z > 1 ? z : 0;
+      });
+    }
+    var sx = zip.file(path) ? await zip.file(path).async('string') : '';
+    var grid = [], used = {}, rm, rre = /<(?:\w+:)?row\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g;
+    while ((rm = rre.exec(sx))) {
+      var row = [], cm, cre = /<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g, inner = rm[1] || '';
+      while ((cm = cre.exec(inner))) {
+        var attrs = cm[1], body = cm[2] || '', col = colIndex((/\sr="([A-Z]+)\d*"/.exec(attrs) || [])[1] || '');
+        if (col < 0) col = row.length;
+        var t = (/\st="([^"]+)"/.exec(attrs) || [])[1], v = (/<(?:\w+:)?v>([\s\S]*?)<\/(?:\w+:)?v>/.exec(body) || [])[1], val = '';
+        if (t === 's') val = shared[+v] || '';
+        else if (t === 'inlineStr') { var it = '', im, ire = /<(?:\w+:)?t\b[^>]*>([\s\S]*?)<\/(?:\w+:)?t>/g; while ((im = ire.exec(body))) it += im[1]; val = xmlText(it); }
+        else if (v != null) {
+          val = t === 'str' || t === 'e' ? xmlText(v) : (t === 'b' ? (v === '1' ? 'TRUE' : 'FALSE') : numText(v));
+          var pad = padByStyle[+((/\ss="(\d+)"/.exec(attrs) || [])[1] || 0)];
+          if ((!t || t === 'n') && pad && /^\d+$/.test(val) && val.length < pad) val = new Array(pad - val.length + 1).join('0') + val;
+        }
+        if (String(val).trim()) { row[col] = String(val); used[col] = 1; }
+      }
+      grid.push(row);
+    }
+    var cols = Object.keys(used).map(Number).sort(function (a, b) { return a - b; }).slice(0, 2);
+    var rows = grid.map(function (r) { return cols.map(function (c) { return r[c] || ''; }); }).filter(function (r) { return r.some(function (c) { return c.trim(); }); });
+    if (!rows.length) throw new Error('has no values in its first visible sheet.');
+    return { rows: rows, sheet: sheets.length > 1 ? sname : '' };
   }
   var printBar = document.getElementById('printBar');
   var printNote = document.getElementById('printNote');

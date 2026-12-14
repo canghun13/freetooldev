@@ -1,6 +1,8 @@
 # FreeToolDev — 프로젝트 인수인계 문서
 
-마지막 업데이트: 2026-12-07 (**주간 데이터 세션 — 바코드 보강 1건 + 회귀 버그 1건 수정, 신규 0.** ⚠️ **바코드 두 페이지의 "Print sheet" 버튼이 11/02(954c589) 리팩터링 때 핸들러가 지워져 5주간 아무 동작도 안 했음** → 복구. 신규 쿼리 `bulk vertical code 128 generator`(클릭) → **세로(90°/270°) 바코드 옵션**을 PNG·SVG·ZIP·인쇄 시트·PDF 시트 전부에 추가(PDF는 변환 행렬로 벡터 그대로 회전, pyzbar로 회전 PDF 판독 확인). **Bing 클릭 160→175, 노출 6979→7196**: Code 128 페이지 3→**52노출/4클릭**/8.19위(본격 진입), 바코드 74→81, RSS 59→63. GA4 chatgpt 82세션 > bing 61세션(격차 확대), 조회 1위 Code 128 페이지 81. Google 11/30주 0/3, 크롤링됨-미색인 6→8(+csv-vs-tsv, svg-export-bloat). 전체 98파일.)
+마지막 업데이트: 2026-12-14 (**주간 데이터 세션 — 보강 2건, 신규 0.** Bing 신규 쿼리 `free bulk barcode generator code 128 excel`(클릭 3)·`bulk code 128 generator excel`·`list of numbers to barcodes` → **바코드 두 페이지에 .xlsx 직접 가져오기**(버튼 "Import CSV / Excel…", 첫 번째 보이는 시트·값 있는 첫 두 열, 저장된 숫자값을 읽어 `4.00638E+12` 표시 문제 회피, `000000000000` 서식 열은 앞자리 0 복원, 빈 코드 행 건너뜀, .xls/손상 파일 안내). Code 128 페이지에 FAQ "straight from an Excel file" 추가. `excel too many styles` → 스타일 클리너 FAQ 1개. **Bing 클릭 175→181, 노출 7196→7458**: **Code 128 페이지 52→157노출/4→7클릭/8.07위**, 바코드 5133/83, RSS 1250/64, PowerPoint 분석기 첫 노출(2). Google 12/07주 0/3, 커버리지 변화 없음(8/24). 전체 98파일.)
+
+[이전] 2026-12-07 (**주간 데이터 세션 — 바코드 보강 1건 + 회귀 버그 1건 수정, 신규 0.** ⚠️ **바코드 두 페이지의 "Print sheet" 버튼이 11/02(954c589) 리팩터링 때 핸들러가 지워져 5주간 아무 동작도 안 했음** → 복구. 신규 쿼리 `bulk vertical code 128 generator`(클릭) → **세로(90°/270°) 바코드 옵션**을 PNG·SVG·ZIP·인쇄 시트·PDF 시트 전부에 추가(PDF는 변환 행렬로 벡터 그대로 회전, pyzbar로 회전 PDF 판독 확인). **Bing 클릭 160→175, 노출 6979→7196**: Code 128 페이지 3→**52노출/4클릭**/8.19위(본격 진입), 바코드 74→81, RSS 59→63. GA4 chatgpt 82세션 > bing 61세션(격차 확대), 조회 1위 Code 128 페이지 81. Google 11/30주 0/3, 크롤링됨-미색인 6→8(+csv-vs-tsv, svg-export-bloat). 전체 98파일.)
 
 [이전] 2026-12-04 (**사용자 QA·SEO 점검 반영 — 버그 3, UX 2, SEO 3.** JWT payload 유효 JSON, 이미지 배치 깨진 파일 처리, QR·바코드·OG 생성기 비ASCII 파일명 대체 이름, Office 4개 툴 구형/암호/손상 파일 안내(`assets/js/office-open.js`), 바코드 형식 변경 시 문구, **전 툴 36개 JSON-LD(SoftwareApplication + BreadcrumbList) + 툴별 OG 이미지(`assets/img/og/<slug>.png`)**, Excel 이름·SVG·JWT 제목/H1 키워드. 전체 98파일.)
 
@@ -287,6 +289,21 @@
 | 2026-07-18 | 4 (+1) | 1149 (+32%) | 22개 |
 | 2026-07-20 | 4 (변화없음) | 1111 (-3%, GSC 처리지연 감안 시 사실상 flat) | 22개 |
 | 2026-07-27 | 5 (+1) | 1649 (+48%) | 35개 |
+
+**2026-12-14 세션 — 데이터 재확인 및 조치 사항**:
+
+- **Google**: 주간 11/23 2/13 · 11/30 1/4 · **12/07 0/3**. 3개월 합계 클릭 8/노출 1486. 커버리지(12/07) 크롤링됨-미색인 8, 발견됨-미색인 24 — 12/04와 동일 목록. (원인 확인은 사용자 몫, 53항)
+- **Bing: 클릭 175→181, 노출 7196→7458.**
+  - `tools/code-128-bulk-generator.html` **52→157노출, 4→7클릭, 8.07위** — 3배. `bulk code 128 barcode generator` 97→130/8.75위, `bulk barcode generator 128 free download` 12→27/클릭 2, 신규 `bulk generator code 128` 9/5.78위, **신규 `free bulk barcode generator code 128 excel` 2노출/클릭 3/3.5위**, `bulk code 128 generator excel` 2/4위, `list of numbers to barcodes` 1→4/3.75위, `bulk vertical code 128 generator` 4/클릭 1(12/07 세로 옵션).
+  - `tools/barcode-batch.html` 5045→5133/81→83/8.64위. `tools/rss-generator.html` 1207→1250/63→64/4.3위(`free rss feed generator` 2.18위, `rss creator free`·`rss feed maker free` 행은 지난주와 동일 — 클릭 0 유지).
+  - `tools/powerpoint-size-analyzer.html` **첫 노출**(2/9.5위, `can you find out why a powerpoint is so big`). Excel 이름 충돌 글 3→8, 툴 4→7노출. `excel too many styles` 4노출/8.75위(스타일 클리너 주제).
+  - 리포트에서 빠짐: `tools/site-crawler.html`, `blog/sitemap-vs-robots-txt.html`(저노출).
+- **GA4(11/16~12/13)**: 활성 282, chatgpt.com/ai-assistant 90세션 > bing 48세션. 조회 1위 Code 128 페이지(89). boostdomainrating.com 리퍼럴 2명 재등장(무시).
+- **조치(수익화 우선순위: 노출·클릭이 실제로 붙는 바코드 클러스터 → 전환 장벽 제거)**:
+  1. **바코드 두 페이지 .xlsx 직접 가져오기** (`assets/js/barcode-batch.js`, `?v=20261214`). JSZip(이미 로드됨)으로 workbook.xml → 첫 번째 보이는(hidden/veryHidden 제외) 시트 → sharedStrings(rPh 제외)/inlineStr/str/b/숫자 → 값 있는 첫 두 열. 숫자는 저장값 그대로(지수표기 문자열은 15자리 이하 정수로 복원), styles.xml의 `000…0` 서식이면 0 패딩. 빈 코드 행 건너뜀(CSV도 동일, 안내 문구에 개수 표시). .xls/.ods/.numbers·손상 파일은 안내 메시지. 버튼 라벨 "Import CSV / Excel…", accept에 .xlsx/.xlsm 추가.
+  2. Code 128 페이지: FAQ "Can I make Code 128 barcodes straight from an Excel file?", 본문·meta description "CSV or .xlsx". barcode-batch: Excel 붙여넣기 FAQ와 "came out of Excel" FAQ를 .xlsx 가져오기 기준으로 수정(지수표기 = 표시 텍스트 문제, 저장값은 15자리까지 보존). llms.txt·tools/index 검색어 동기화.
+  3. 스타일 클리너 FAQ "Excel has too many styles. How do I delete them all at once?" 추가.
+- **검증**: openpyxl 픽스처(숨김 시트, 0 패딩 서식, 13자리 숫자, &·<·" 포함 이름, bool, 소수, 빈 코드 행)·LibreOffice 생성 xlsx(수식 캐시값)·가짜 .xls·손상 .xlsx·CSV로 두 페이지 × 1280/375px에서 가져오기 → Generate → ZIP → Print sheet → PDF 전부 클릭(56항), 오류·가로 넘침 0. verify.py BAD 0.
 
 **2026-12-07 세션 — 데이터 재확인 및 조치 사항**:
 
@@ -1134,6 +1151,13 @@
 ---
 
 ## 12. 다음에 할 일 (우선순위 순)
+
+**★ 2026-12-14 세션 기준 다음 할 일**
+
+- **A. Code 128 페이지 추적**(157노출/7클릭). Excel 의도 쿼리(`... excel`, `list of numbers to barcodes`)가 .xlsx 가져오기 반영 후 늘어나는지, 순위 8위대 → 5위 안 진입 여부.
+- **B. 바코드 클러스터 롱테일 후보**(다음 신규 세션 검토): "Excel 열 → 바코드" 의도 블로그 글(예: Excel에서 바코드 여러 개 만들기 — 폰트·애드인 없이), `generating a batch of upc codes`/`bulk upcs`(UPC 전용 랜딩은 중복 검토 필요).
+- **C. 12/07 다음 할 일 B·C 유효**(11/30 A~D, 버튼별 클릭 테스트).
+- **(수익화 항목은 9-1-1의 트래픽 조건을 실측으로 충족하기 전까지 이 목록에 올리지 말 것.)**
 
 **★ 2026-12-07 세션 기준 다음 할 일**
 
